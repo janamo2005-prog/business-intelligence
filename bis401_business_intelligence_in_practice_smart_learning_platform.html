@@ -1,0 +1,2690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIS401: Business Intelligence In Practice | Smart Learning Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .glass-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1e3a8a 100%);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <nav class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('dashboard')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-extrabold text-lg shadow-md">
+            BI
+          </div>
+          <div>
+            <div class="font-bold text-sm sm:text-base tracking-tight leading-tight">BIS401: Business Intelligence</div>
+            <div class="text-[11px] text-slate-400">Helwan National University • Dept. BIDT</div>
+          </div>
+        </div>
+
+        <!-- Desktop Nav Pills -->
+        <div class="hidden md:flex items-center gap-1.5 bg-slate-800/80 p-1 rounded-xl border border-slate-700">
+          <button onclick="switchView('dashboard')" id="nav-dashboard" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition bg-blue-600 text-white">
+            Dashboard
+          </button>
+          <button onclick="switchView('practice-setup')" id="nav-practice-setup" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition">
+            Quiz & Exam Lab
+          </button>
+          <button onclick="switchView('revision')" id="nav-revision" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition flex items-center gap-1.5">
+            Wrong Answers
+            <span id="nav-wrong-badge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-500 text-white">0</span>
+          </button>
+          <button onclick="switchView('analytics')" id="nav-analytics" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition">
+            Performance
+          </button>
+          <button onclick="switchView('concepts')" id="nav-concepts" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white transition">
+            Lecture Notes
+          </button>
+        </div>
+
+        <!-- Quick Status -->
+        <div class="flex items-center gap-2">
+          <div class="hidden sm:flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 text-xs">
+            <span class="text-amber-400">★</span>
+            <span class="text-slate-300">Mastery:</span>
+            <span id="header-mastery-pct" class="font-bold text-white">0%</span>
+          </div>
+          <button onclick="openResetModal()" title="Reset Saved Progress" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 border border-slate-700 transition text-xs font-medium">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Bottom-Strip Nav -->
+      <div class="flex md:hidden items-center justify-between gap-1 pb-2.5 overflow-x-auto">
+        <button onclick="switchView('dashboard')" id="mnav-dashboard" class="mnav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-blue-600 text-white whitespace-nowrap">Dashboard</button>
+        <button onclick="switchView('practice-setup')" id="mnav-practice-setup" class="mnav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">Quiz Lab</button>
+        <button onclick="switchView('revision')" id="mnav-revision" class="mnav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">
+          Mistakes (<span id="mnav-wrong-badge">0</span>)
+        </button>
+        <button onclick="switchView('analytics')" id="mnav-analytics" class="mnav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">Stats</button>
+        <button onclick="switchView('concepts')" id="mnav-concepts" class="mnav-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 whitespace-nowrap">Notes</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: WELCOME & DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-8 fade-in">
+      <!-- Hero Banner -->
+      <div class="glass-header rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-blue-500/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-24 bottom-0 w-48 h-48 rounded-full bg-indigo-500/10 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold">
+              <span>Helwan National University</span>
+              <span>•</span>
+              <span>Dept. BIDT • Level 4</span>
+              <span>•</span>
+              <span>Fall 2026–2027</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              BIS401: Business Intelligence In Practice
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              Interactive Smart Learning & Assessment Platform built exclusively from the official lecture slides of <strong class="text-white">Dr. Shady A. Abdelmoneim</strong>. Master 60 verified questions across all chapters with instant concept explanations and targeted mistake revision.
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button onclick="startQuickQuiz('all', 'All', 'practice')" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm shadow-lg shadow-blue-600/30 transition flex items-center gap-2">
+                <span>Start Full Course Practice</span>
+                <span>→</span>
+              </button>
+              <button onclick="startQuickQuiz('all', 'All', 'exam')" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition flex items-center gap-2">
+                <span>⏱ Timed Exam Mode</span>
+              </button>
+              <button onclick="switchView('revision')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm border border-white/15 transition">
+                Review Wrong Answers (<span id="hero-wrong-count">0</span>)
+              </button>
+            </div>
+          </div>
+
+          <!-- Course Grading & Policy Card -->
+          <div class="bg-slate-900/70 backdrop-blur-md border border-slate-700/80 rounded-2xl p-5 lg:w-80 shrink-0">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-blue-300">Course Assessment Weight</h3>
+              <span class="text-[11px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-md font-semibold">100% Total</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-300">Final Exam</span>
+                <span class="font-bold text-white">50%</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-1.5"><div class="bg-blue-500 h-1.5 rounded-full" style="width: 50%"></div></div>
+              <div class="grid grid-cols-2 gap-2 pt-1 text-slate-300">
+                <div class="bg-slate-800/80 px-2.5 py-1.5 rounded-lg flex justify-between"><span>Midterm:</span><strong class="text-white">20%</strong></div>
+                <div class="bg-slate-800/80 px-2.5 py-1.5 rounded-lg flex justify-between"><span>Project:</span><strong class="text-white">10%</strong></div>
+                <div class="bg-slate-800/80 px-2.5 py-1.5 rounded-lg flex justify-between"><span>Quizzes:</span><strong class="text-white">10%</strong></div>
+                <div class="bg-slate-800/80 px-2.5 py-1.5 rounded-lg flex justify-between"><span>Assign.:</span><strong class="text-white">10%</strong></div>
+              </div>
+              <div class="mt-2 pt-2 border-t border-slate-700/80 text-[11px] text-amber-300 flex items-center gap-1.5">
+                <span>⚠️</span>
+                <span>Attendance Mandatory: N<sub>absences</sub> ≥ 4 ⇒ Not Eligible</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Question Bank</div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-3xl font-extrabold text-slate-900">60</span>
+            <span class="text-xs font-medium text-blue-600">30 MCQ • 30 T/F</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-500">20 verified items per lecture</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Questions Mastered</div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-mastered" class="text-3xl font-extrabold text-emerald-600">0</span>
+            <span class="text-xs font-medium text-slate-500">/ 60</span>
+          </div>
+          <div class="mt-2 w-full bg-slate-100 rounded-full h-1.5">
+            <div id="kpi-mastered-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Overall Accuracy</div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-accuracy" class="text-3xl font-extrabold text-indigo-600">0%</span>
+            <span id="kpi-attempts-label" class="text-xs font-medium text-slate-500">0 answered</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-500">Across Practice & Exam runs</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm cursor-pointer hover:border-rose-300 transition" onclick="switchView('revision')">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Needs Revision</div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="kpi-wrong" class="text-3xl font-extrabold text-rose-600">0</span>
+            <span class="text-xs font-semibold text-rose-600">Mistakes logged →</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-500">Click to practice missed items</div>
+        </div>
+      </div>
+
+      <!-- Lecture Modules Grid -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Course Lectures & Practice Modules</h2>
+            <p class="text-sm text-slate-500">Select a lecture to practice Medium or Hard questions with exact PDF page citations.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-medium text-slate-600 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Medium (10/lec)
+            <span class="w-2 h-2 rounded-full bg-amber-500 ml-2"></span> Hard (10/lec)
+          </div>
+        </div>
+
+        <div id="lectures-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Achievement Badges & Course Plan -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Badges -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Achievement Badges</h3>
+              <p class="text-xs text-slate-500">Earn milestones as you complete lectures, score high, and clear your mistakes.</p>
+            </div>
+            <span id="badges-count-label" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">0 / 6 Unlocked</span>
+          </div>
+          <div id="badges-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Official Course Plan Roadmap -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="text-lg font-bold text-slate-900 mb-1">Syllabus Roadmap</h3>
+          <p class="text-xs text-slate-500 mb-4">Official BIS401 Course Plan (Slide 5)</p>
+          <div class="space-y-3 text-xs">
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="font-bold text-blue-900 flex justify-between"><span>Chapter 01 (Covered)</span><span class="text-blue-600">Lec 1</span></div>
+              <div class="text-blue-800 mt-0.5">Overview of BI, Analytics, BI Process, OLTP/OLAP, DW, Nature of Data</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="font-bold text-emerald-900 flex justify-between"><span>Chapter 02 & 03 (Covered)</span><span class="text-emerald-600">Lec 2 & 3</span></div>
+              <div class="text-emerald-800 mt-0.5">Data Preprocessing, EDA, Quality, Missing Data, Descriptive Statistics, Correlation</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 opacity-75">
+              <div class="font-bold text-slate-700">Chapter 03–04 (Upcoming)</div>
+              <div class="text-slate-600 mt-0.5">Data Warehouse Modeling, BPM & KPIs</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 opacity-75">
+              <div class="font-bold text-slate-700">Chapter 05 (Upcoming)</div>
+              <div class="text-slate-600 mt-0.5">Predictive Analytics: Data Mining, Process, Methods & Algorithms</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Academic Integrity / PDF Verification Reminder -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-900">
+        <span class="text-lg leading-none">📚</span>
+        <div>
+          <strong class="font-bold">Academic Verification Note:</strong> Every question, definition, formula, and numerical example in this platform is strictly derived from the three attached BIS401 lecture files. Always cross-check the cited PDF page numbers during your final exam preparation.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: CUSTOM QUIZ & EXAM SETUP ==================== -->
+    <section id="view-practice-setup" class="hidden space-y-6 fade-in">
+      <div class="max-w-3xl mx-auto bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="mb-6">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Assessment Configurator</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Customize Your Learning Session</h2>
+          <p class="text-sm text-slate-500 mt-1">Choose your target lecture, difficulty tier, question type, and learning mode.</p>
+        </div>
+
+        <div class="space-y-6">
+          <!-- Mode Selection -->
+          <div>
+            <label class="block text-sm font-bold text-slate-800 mb-2">1. Select Learning Mode</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" onclick="selectConfig('mode', 'practice')" id="cfg-mode-practice" class="cfg-mode-btn p-4 rounded-2xl border-2 border-blue-600 bg-blue-50/70 text-left transition">
+                <div class="font-bold text-slate-900 flex items-center gap-2">
+                  <span>🎯 Interactive Practice Mode</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Untimed. Immediate feedback after every question with detailed explanations & PDF page citations.</p>
+              </button>
+              <button type="button" onclick="selectConfig('mode', 'exam')" id="cfg-mode-exam" class="cfg-mode-btn p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-white text-left transition">
+                <div class="font-bold text-slate-900 flex items-center gap-2">
+                  <span>⏱ Timed Exam Simulation</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">Simulates university exam conditions (1.5 mins per question). Grade & full review shown upon submission.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Lecture Selection -->
+          <div>
+            <label class="block text-sm font-bold text-slate-800 mb-2">2. Select Scope (Lecture / Chapter)</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" onclick="selectConfig('lecture', 'all')" id="cfg-lec-all" class="cfg-lec-btn p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-left text-sm font-semibold text-slate-900">
+                All Lectures (Complete Course - 60 Qs)
+              </button>
+              <button type="button" onclick="selectConfig('lecture', 'lec1')" id="cfg-lec-lec1" class="cfg-lec-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white text-left text-sm font-semibold text-slate-800">
+                Lecture 1: Ch. 01 Intro to BI & DW (20 Qs)
+              </button>
+              <button type="button" onclick="selectConfig('lecture', 'lec2')" id="cfg-lec-lec2" class="cfg-lec-lec2 cfg-lec-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white text-left text-sm font-semibold text-slate-800">
+                Lecture 2: Ch. 02 Pt.1 Preprocessing (20 Qs)
+              </button>
+              <button type="button" onclick="selectConfig('lecture', 'lec3')" id="cfg-lec-lec3" class="cfg-lec-btn p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white text-left text-sm font-semibold text-slate-800">
+                Lecture 3: Ch. 02 Pt.2 / Ch. 03 Stats (20 Qs)
+              </button>
+            </div>
+          </div>
+
+          <!-- Difficulty & Type -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-800 mb-2">3. Difficulty Level</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectConfig('difficulty', 'All')" id="cfg-diff-All" class="cfg-diff-btn py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-xs font-bold text-blue-900">All Levels</button>
+                <button type="button" onclick="selectConfig('difficulty', 'Medium')" id="cfg-diff-Medium" class="cfg-diff-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-xs font-bold text-slate-700">Medium</button>
+                <button type="button" onclick="selectConfig('difficulty', 'Hard')" id="cfg-diff-Hard" class="cfg-diff-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-xs font-bold text-slate-700">Hard</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold text-slate-800 mb-2">4. Question Format</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectConfig('qtype', 'All')" id="cfg-type-All" class="cfg-type-btn py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-50 text-xs font-bold text-blue-900">MCQ + T/F</button>
+                <button type="button" onclick="selectConfig('qtype', 'MCQ')" id="cfg-type-MCQ" class="cfg-type-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-xs font-bold text-slate-700">MCQ Only</button>
+                <button type="button" onclick="selectConfig('qtype', 'TF')" id="cfg-type-TF" class="cfg-type-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white text-xs font-bold text-slate-700">True/False</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-slate-600">
+              Matching Questions Ready: <strong id="cfg-matching-count" class="text-blue-600 text-base">60</strong>
+            </div>
+            <button type="button" onclick="launchConfiguredQuiz()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-lg shadow-blue-600/25 transition">
+              Launch Session →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: ACTIVE QUIZ / EXAM RUNNER ==================== -->
+    <section id="view-quiz" class="hidden space-y-6 fade-in">
+      <div class="max-w-4xl mx-auto">
+        <!-- Quiz Top Bar -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm mb-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button onclick="confirmExitQuiz()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              ← Exit
+            </button>
+            <div>
+              <div id="quiz-session-title" class="text-sm font-bold text-slate-900">Practice Session</div>
+              <div id="quiz-progress-text" class="text-xs text-slate-500">Question 1 of 20</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- Exam Timer -->
+            <div id="exam-timer-box" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 font-mono font-bold text-sm">
+              <span>⏱</span>
+              <span id="exam-timer-display">30:00</span>
+            </div>
+            <div class="text-xs font-bold px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700">
+              Score: <span id="quiz-live-score">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-200 rounded-full h-2 mb-6 overflow-hidden">
+          <div id="quiz-progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 5%"></div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <!-- Meta Tags -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="q-lecture-badge" class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Lecture 1</span>
+              <span id="q-topic-badge" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">Topic</span>
+              <span id="q-diff-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Medium</span>
+              <span id="q-type-badge" class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold">MCQ</span>
+            </div>
+            <span id="q-ref-badge" class="text-xs font-medium text-slate-500 bg-slate-50 px-3 py-1 rounded-lg border border-slate-200">
+              📄 Ref: Page 1
+            </span>
+          </div>
+
+          <!-- Question Prompt -->
+          <h3 id="q-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed">
+            Question prompt loads here...
+          </h3>
+
+          <!-- Answer Options -->
+          <div id="q-options-container" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Instant Feedback Panel (Practice Mode) -->
+          <div id="q-feedback-panel" class="hidden rounded-2xl p-5 border space-y-3 fade-in">
+            <div class="flex items-center justify-between">
+              <div id="fb-status-title" class="font-extrabold text-base flex items-center gap-2"></div>
+              <span id="fb-page-ref" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/80 border"></span>
+            </div>
+            <p id="fb-right-explanation" class="text-sm leading-relaxed"></p>
+            <p id="fb-wrong-explanation" class="text-sm leading-relaxed"></p>
+            <div class="bg-white/90 rounded-xl p-3.5 border border-slate-200/80">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">💡 Core Concept Tested</div>
+              <p id="fb-concept-summary" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Navigation Controls -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button id="btn-prev-q" onclick="navigateQuestion(-1)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition disabled:opacity-40">
+              ← Previous
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-next-q" onclick="navigateQuestion(1)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md transition">
+                Next Question →
+              </button>
+              <button id="btn-finish-quiz" onclick="finishQuizSession()" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">
+                Finish & View Report ✓
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Palette Navigator -->
+        <div class="mt-6 bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Question Navigator</div>
+          <div id="quiz-palette" class="flex flex-wrap gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SESSION RESULTS REPORT ==================== -->
+    <section id="view-results" class="hidden space-y-6 fade-in">
+      <div class="max-w-4xl mx-auto space-y-6">
+        <!-- Score Hero Card -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm text-center space-y-4">
+          <div id="res-badge-icon" class="w-16 h-16 mx-auto rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-3xl font-extrabold">
+            🏆
+          </div>
+          <div>
+            <span id="res-perf-level" class="px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+              Mastery Achieved
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Assessment Performance Report</h2>
+            <p id="res-motivational-msg" class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto mt-1">
+              Outstanding command of the BIS401 concepts!
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 max-w-2xl mx-auto">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500 font-semibold">Total Questions</div>
+              <div id="res-total" class="text-2xl font-extrabold text-slate-900 mt-1">20</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs text-emerald-700 font-semibold">Correct</div>
+              <div id="res-correct" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+              <div class="text-xs text-rose-700 font-semibold">Incorrect</div>
+              <div id="res-incorrect" class="text-2xl font-extrabold text-rose-700 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200">
+              <div class="text-xs text-blue-700 font-semibold">Final Score</div>
+              <div id="res-pct" class="text-2xl font-extrabold text-blue-700 mt-1">0%</div>
+            </div>
+          </div>
+
+          <div class="pt-4 flex flex-wrap justify-center gap-3">
+            <button onclick="retryCurrentSession()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition">
+              ↻ Restart This Quiz
+            </button>
+            <button id="res-btn-practice-wrong" onclick="startWrongAnswersQuiz()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition">
+              Practice Wrong Answers Again
+            </button>
+            <button onclick="switchView('dashboard')" class="px-5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-sm transition">
+              Back to Dashboard
+            </button>
+          </div>
+        </div>
+
+        <!-- Topics Needing Revision & Session Breakdown -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span>🎯</span> Topics Needing More Revision
+            </h3>
+            <div id="res-weak-topics" class="space-y-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <span>📊</span> Session Topic Breakdown
+            </h3>
+            <div id="res-topic-breakdown" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Session Question Review (especially useful after Exam Mode) -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="text-lg font-bold text-slate-900 mb-4">Question-by-Question Review</h3>
+          <div id="res-detailed-list" class="space-y-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: SMART REVISION (WRONG ANSWERS REPORT) ==================== -->
+    <section id="view-revision" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Smart Revision System</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Wrong Answers & Mistake Analysis Report</h2>
+          <p class="text-sm text-slate-500 mt-1">
+            Contains ONLY questions you answered incorrectly. Re-practice them below—once answered correctly, they are automatically cleared from your mistake log.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="btn-retry-all-wrong" onclick="startWrongAnswersQuiz()" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-lg shadow-rose-600/20 transition">
+            Practice Wrong Answers Again (<span id="rev-count-btn">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Wrong Answers by Lecture -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="filterWrongList('all')" id="wfilt-all" class="wfilt-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">All Lectures</button>
+        <button onclick="filterWrongList('lec1')" id="wfilt-lec1" class="wfilt-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">Lecture 1</button>
+        <button onclick="filterWrongList('lec2')" id="wfilt-lec2" class="wfilt-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">Lecture 2</button>
+        <button onclick="filterWrongList('lec3')" id="wfilt-lec3" class="wfilt-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700">Lecture 3</button>
+      </div>
+
+      <div id="wrong-answers-container" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: OVERALL PERFORMANCE ANALYTICS ==================== -->
+    <section id="view-analytics" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <h2 class="text-2xl font-extrabold text-slate-900">Cumulative Course Performance Analytics</h2>
+        <p class="text-sm text-slate-500 mt-1">Real-time mastery tracking across all lectures and topics saved in your browser.</p>
+
+        <div id="analytics-lecture-bars" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-slate-100">
+          <h3 class="text-lg font-bold text-slate-900 mb-4">Topic-Level Diagnostic Matrix</h3>
+          <div id="analytics-topics-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 7: LECTURE REFERENCE NOTES ==================== -->
+    <section id="view-concepts" class="hidden space-y-6 fade-in">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Verified Study Guide</span>
+        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Core Definitions, Formulas & Page Citations</h2>
+        <p class="text-sm text-slate-500 mt-1">Quick-reference synthesis extracted verbatim from Dr. Shady A. Abdelmoneim's lecture slides.</p>
+
+        <div id="concepts-reference-container" class="mt-6 space-y-8">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom Reset Confirmation Modal (No alert/confirm used) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 fade-in">
+      <h3 class="text-lg font-extrabold text-slate-900">Reset All Learning Progress?</h3>
+      <p class="text-sm text-slate-600">
+        This will permanently clear your mastered questions, score history, unlocked badges, and Wrong Answers Report stored in localStorage.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">Cancel</button>
+        <button onclick="executeResetProgress()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Exit Quiz Confirmation Modal -->
+  <div id="exit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 fade-in">
+      <h3 class="text-lg font-extrabold text-slate-900">Leave Active Session?</h3>
+      <p class="text-sm text-slate-600">
+        Your answers submitted so far in Practice Mode are already saved, or you can finish the session to view your full report.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('exit-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm">Stay in Quiz</button>
+        <button onclick="exitToDashboard()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm">Exit to Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div><strong>BIS401: Business Intelligence In Practice</strong> • Helwan National University (Dept. BIDT)</div>
+      <div>Prepared from Dr. Shady A. Abdelmoneim's Official Lecture Slides (Fall 2026–2027)</div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. COURSE METADATA & VERIFIED 60-QUESTION BANK (20 PER LECTURE)
+    // =========================================================================
+    const LECTURES = [
+      {
+        id: 'lec1',
+        code: 'Lecture 01',
+        chapter: 'Chapter 01',
+        title: 'Overview of BI, Analytics, BI Process, OLTP/OLAP & Data Types',
+        sourceFile: 'Chapter 01 Lecture Notes PDF (65 Pages)',
+        color: 'blue',
+        topics: ['BI Definitions & Evolution', 'DIKW Pyramid', 'Types of Analytics', 'BI Process', 'OLTP vs. OLAP & DW', 'Nature of Data', 'Data Roles & Moneyball']
+      },
+      {
+        id: 'lec2',
+        code: 'Lecture 02',
+        chapter: 'Chapter 02 - Part 01',
+        title: 'Data Preprocessing, EDA, Data Quality, Missing Data & Transformation',
+        sourceFile: 'Chapter 02 - Part 01 - Data Preprocessing PPTX',
+        color: 'emerald',
+        topics: ['EDA Objectives & Types', 'Data Quality Dimensions', 'Missing Data (MCAR/MAR/MNAR)', 'Outliers & IQR Method', 'Integration & Aggregation', 'Normalization & Discretization', 'Similarity & Distance']
+      },
+      {
+        id: 'lec3',
+        code: 'Lecture 03',
+        chapter: 'Chapter 02 - Part 02 / Ch. 03',
+        title: 'Descriptive & Diagnostic Analysis: Numerical Summaries & Association',
+        sourceFile: 'Chapter 03 - Descriptive Analysis PDF (73 Pages)',
+        color: 'indigo',
+        topics: ['Central Tendency (Mean/Median/Mode)', 'Distribution Shape & Skewness', 'Variability (Range/IQR/Variance/Std)', 'Empirical Rule & Z-Score', 'Covariance & Correlation', 'Quartiles & Percentiles']
+      }
+    ];
+
+    // 60 Strictly Verified Questions (20 per lecture: 5 Medium MCQ, 5 Hard MCQ, 5 Medium T/F, 5 Hard T/F)
+    const QUESTION_BANK = [
+      // ===================== LECTURE 1 (20 QUESTIONS) =====================
+      // Medium MCQ (5)
+      {
+        id: 'L1-M-MCQ-1',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'BI Definitions & Evolution',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'Who coined Business Intelligence in 1989 as "an umbrella term that combines architectures, tools, databases, analytical tools, applications, and methodologies... to improve business decision-making by using fact-based support systems"?',
+        options: ['Howard Dresner', 'William H. Inmon', 'Russell Ackoff', 'Soloman Negash'],
+        correctIndex: 0,
+        explanationRight: 'Howard Dresner (Gartner Group, 1989) defined BI as an umbrella term combining architectures, tools, databases, analytical tools, applications, and methodologies for fact-based support systems.',
+        explanationWrong: 'William H. Inmon is known as the father of the Data Warehouse (Page 42), Russell Ackoff proposed the DIKW pyramid (Page 28-29), and Soloman Negash authored a 2004 BI definition (Page 18).',
+        conceptSummary: 'Howard Dresner (1989) introduced the modern umbrella definition of Business Intelligence focusing on fact-based decision support.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 17'
+      },
+      {
+        id: 'L1-M-MCQ-2',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'DIKW Pyramid',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'In the Data-Information-Knowledge-Wisdom (DIKW) Hierarchy, which level represents "data that has been processed, structured, categorized, and contextualized to convey meaning, answering Who, What, Where, and When"?',
+        options: ['Data', 'Information', 'Knowledge', 'Wisdom'],
+        correctIndex: 1,
+        explanationRight: 'Information is processed, structured, and contextualized data (Data + Context) that answers Who, What, Where, and When.',
+        explanationWrong: 'Data consists of raw, unformatted facts without context; Knowledge answers How and Why by synthesizing information with domain expertise; Wisdom utilizes accumulated knowledge for best decisions.',
+        conceptSummary: 'DIKW Hierarchy progresses from raw Data -> contextualized Information (Who/What/Where/When) -> actionable Knowledge (How/Why) -> Wisdom.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Pages 28–30'
+      },
+      {
+        id: 'L1-M-MCQ-3',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'Types of Analytics',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'Which type of analytics addresses the question "What action should be taken?" by combining predictive insights with mathematical optimization, decision science, and simulation algorithms?',
+        options: ['Descriptive Analytics', 'Diagnostic Analytics', 'Predictive Analytics', 'Prescriptive Analytics'],
+        correctIndex: 3,
+        explanationRight: 'Prescriptive Analytics is the frontier of analytical processing that prescribes optimal decision paths using mathematical optimization, simulation, and decision modeling.',
+        explanationWrong: 'Descriptive asks "What happened?", Diagnostic asks "Why did it happen?", and Predictive asks "What will happen?".',
+        conceptSummary: 'Analytics maturity moves from Descriptive (What happened) -> Diagnostic (Why) -> Predictive (What will happen) -> Prescriptive (What should I do).',
+        reference: 'Lecture 01 (Chapter 01 PDF), Pages 31–32'
+      },
+      {
+        id: 'L1-M-MCQ-4',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'OLTP vs. OLAP & DW',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'According to William H. Inmon, a Data Warehouse is defined as a collection of data in support of management\'s decision-making process that is:',
+        options: [
+          'Subject-oriented, integrated, time-variant, and nonvolatile',
+          'Application-oriented, normalized (3NF), real-time, and volatile',
+          'Unstructured, decentralized, transient, and row-oriented',
+          'Transaction-focused, isolated, current-only, and frequently overwritten'
+        ],
+        correctIndex: 0,
+        explanationRight: 'William H. Inmon defined a Data Warehouse as a "subject-oriented, integrated, time-variant, nonvolatile collection of data in support of management\'s decision-making process."',
+        explanationWrong: 'Application-oriented, 3NF normalized, and frequently overwritten (volatile) characteristics belong to OLTP operational databases, not Data Warehouses.',
+        conceptSummary: 'Inmon\'s 4 pillars of a Data Warehouse: Subject-oriented, Integrated, Time-variant, and Nonvolatile.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 42'
+      },
+      {
+        id: 'L1-M-MCQ-5',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'Nature of Data',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'Under Basic Data Types, categorical data that has a natural order or hierarchy—such as "Satisfaction rate"—is classified as:',
+        options: ['Nominal', 'Ordinal', 'Continuous', 'Discrete Numerical'],
+        correctIndex: 1,
+        explanationRight: 'Ordinal data is categorical/qualitative data that possesses an inherent order or hierarchy (e.g., Satisfaction rate), whereas Nominal data has no hierarchy (e.g., Eye Color, Gender).',
+        explanationWrong: 'Nominal data lacks ordering; Continuous and Discrete are Numerical/Quantitative data types.',
+        conceptSummary: 'Qualitative/Categorical data splits into Nominal (no hierarchy) and Ordinal (ordered hierarchy).',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 47'
+      },
+
+      // Hard MCQ (5)
+      {
+        id: 'L1-H-MCQ-1',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'BI Definitions & Evolution',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'In the BSI Teradata "Case of the Misconnecting Passengers" (AirLondon), why should Lana Kaliki be prioritized over Conrad Hunter despite Hunter having higher lifetime miles (261,500 vs. 20,250) and higher fare (1700 vs. 769 EURO)?',
+        options: [
+          'Lana Kaliki has a "V HIGH" Profit Score and an "INCR" (Increasing) Frequency Score, whereas Conrad Hunter has a "LOW" Profit Score and "SAME" Frequency Score',
+          'Lana Kaliki is flying from Narita with a 4280 EURO ticket',
+          'Conrad Hunter has zero lifetime revenue recorded in the system',
+          'AirLondon only prioritizes passengers whose routing originates in Cairo'
+        ],
+        correctIndex: 0,
+        explanationRight: 'The AirLondon scoring table reveals that while Conrad Hunter generated high gross revenue, his Profit Score is LOW and Frequency is SAME, whereas Lana Kaliki has a V HIGH Profit Score and INCR Frequency Score—demonstrating why BI looks beyond surface metrics to profitability and growth.',
+        explanationWrong: 'Steffi Schneider was flying from Narita with 4280 EURO fare; Jason Chang originated from Cairo. Choosing purely on miles/fare ignores profitability.',
+        conceptSummary: 'BI transforms raw operational metrics (miles, gross fare) into strategic scoring (Profit Score & Frequency trajectory) for smarter decisions.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Pages 10–13'
+      },
+      {
+        id: 'L1-H-MCQ-2',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'OLTP vs. OLAP & DW',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'Why does running complex analytical queries (GROUP BY, SUM, multi-table joins) directly on an OLTP database cause critical system failures?',
+        options: [
+          'Database Locking (read sweeps lock tables and block customer transactions) and Resource Consumption (CPU/RAM spikes degrade live transaction latency)',
+          'OLTP databases use Star Schemas and Columnar storage which prohibit SUM operations',
+          'OLTP systems only store historical data spanning decades and cannot read current records',
+          'OLTP databases automatically delete data whenever a SELECT query runs'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Running heavy analytical queries directly on OLTP systems causes (1) Database Locking during read sweeps (blocking live checkouts) and (2) heavy CPU/RAM resource consumption degrading sub-second transaction latency.',
+        explanationWrong: 'OLTP uses normalized 3NF schemas and row-oriented storage for current operational data (days to months), whereas OLAP uses dimensional Star/Snowflake schemas and columnar storage.',
+        conceptSummary: 'OLTP (80%+ writes, 3NF, row-oriented) and OLAP (99%+ reads, Star/Snowflake, columnar) must be decoupled to prevent locking and resource contention.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Pages 37–39'
+      },
+      {
+        id: 'L1-H-MCQ-3',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'Nature of Data',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'How does the lecture distinguish between "Time-Series Data" and "Discrete Sequences and Strings" under dependency-oriented data?',
+        options: [
+          'Time-Series data measures continuous numeric behavioral attributes at sequential timestamps, whereas Discrete Sequences consist of discrete categorical behavioral values at time or position indices',
+          'Time-Series data has no dependencies between items, whereas Discrete Sequences are structured as graphs G=(N,A)',
+          'Time-Series data only stores latitude and longitude, whereas Discrete Sequences store document-term matrices',
+          'Time-Series data uses binary flags (0 or 1), whereas Discrete Sequences measure continuous blood pressure'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Time-Series Data consists of continuous numeric behavioral attributes measured at sequential contextual timestamps (e.g., sensor temperature/pressure), while Discrete Sequences & Strings are the categorical counterpart (e.g., sequence of visited URL paths).',
+        explanationWrong: 'Graphs G=(N,A) describe Network/Graph data; latitude/longitude describe Spatial data; binary flags describe Nondependency-oriented Binary/Set data.',
+        conceptSummary: 'Dependency-oriented data distinguishes continuous numeric Time-Series from categorical Discrete Sequences/Strings.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Pages 55–56'
+      },
+      {
+        id: 'L1-H-MCQ-4',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'Data Roles & Moneyball',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'In the Data Roles comparison (Slide 59–60), which role is specifically responsible for MLOps, model deployment, model monitoring, CI/CD for ML, and scaling models into production using tools like Docker, Kubernetes, MLflow, and FastAPI?',
+        options: ['Data Analyst', 'Business Analyst', 'Machine Learning Engineer', 'Data Engineer'],
+        correctIndex: 2,
+        explanationRight: 'The Machine Learning Engineer ("I Deploy & Scale the Models") focuses on model deployment, MLOps, automation, monitoring, and CI/CD using Docker, Kubernetes, MLflow, and FastAPI.',
+        explanationWrong: 'Data Engineers build ETL/ELT pipelines and warehouses; Data Analysts explore historical data and build dashboards; Business Analysts bridge business requirements and processes.',
+        conceptSummary: 'Data roles divide responsibilities across the lifecycle: Data Engineer (pipelines/DW) -> Data Analyst (past insights) -> Data Scientist (modeling) -> ML Engineer (production deployment/MLOps).',
+        reference: 'Lecture 01 (Chapter 01 PDF), Pages 59–60'
+      },
+      {
+        id: 'L1-H-MCQ-5',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'Data Roles & Moneyball',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'In the Chapter 01 "Moneyball" assignment case study (Oakland A\'s), why are traditional metrics like RBIs (Runs Batted In) and Stolen Bases examined critically from a BI perspective?',
+        options: [
+          'They are treated as misleading "Vanity Metrics" compared to the data-driven "Golden Metric" used to anchor team assembly under severe budget constraints',
+          'Because RBIs and Stolen Bases are continuous spatial variables that cannot be stored in a relational database',
+          'Because the Oakland A\'s had the highest payroll in baseball and wanted to maximize traditional scouting intuition',
+          'Because descriptive analytics prohibits measuring player statistics over a season'
+        ],
+        correctIndex: 0,
+        explanationRight: 'The Moneyball case contrasts traditional gut-feel scouting and misleading "vanity metrics" (like RBIs and Stolen Bases) against statistical KPI engineering to build a competitive team on a constrained budget.',
+        explanationWrong: 'The Oakland A\'s faced severe budget constraints (not the highest payroll) and replaced intuition with statistical KPI engineering.',
+        conceptSummary: 'KPI Engineering requires auditing traditional "vanity metrics" and selecting high-impact "golden metrics" aligned with business constraints.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Pages 61–64'
+      },
+
+      // Medium T/F (5)
+      {
+        id: 'L1-M-TF-1',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'BI Definitions & Evolution',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'Business Intelligence is a multidisciplinary field combining Computer Science & Data Engineering, Artificial Intelligence & Machine Learning, Statistics & Mathematics, and Knowledge Domain.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Slide 27 explicitly illustrates Business Intelligence at the intersection of Computer Science & Data Engineering, AI & Machine Learning, Statistics & Mathematics, and Knowledge Domain.',
+        explanationWrong: 'This statement is completely accurate according to Figure 1 ("Multidisciplinary field of data analysis") on Page 27.',
+        conceptSummary: 'BI integrates 4 core disciplines: CS/Data Engineering, AI/ML, Statistics/Math, and Domain Knowledge.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 27'
+      },
+      {
+        id: 'L1-M-TF-2',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'Types of Analytics',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'Diagnostic Analytics is an exploratory phase that uses drill-down, data discovery, correlation analysis, and data mining to determine "Why did it happen?".',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Diagnostic analytics investigates root causes of observed trends or anomalies (answering "Why did it happen?"), such as identifying a broken payment gateway behind a 15% conversion drop.',
+        explanationWrong: 'This is the exact definition of Diagnostic Analytics given in the Types of Analytics table on Page 32.',
+        conceptSummary: 'Diagnostic Analytics uncovers root causes ("Why did it happen?") using drill-down and correlation analysis.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 32'
+      },
+      {
+        id: 'L1-M-TF-3',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'BI Process',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'In the Business Intelligence Process, "Data Understanding" comes before "Business Understanding".',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. Step 01 is Business Understanding (defining objectives, KPIs, and hypotheses), followed by Step 02 Data Understanding, Step 03 Data Preparation, Step 04 Data Analysis, Step 05 Data Visualization, and Step 06 Interpret & Make Decision.',
+        explanationWrong: 'You must first understand the business problem and KPIs (Phase 01) before acquiring and exploring data (Phase 02).',
+        conceptSummary: 'BI Process order: 01 Business Understanding -> 02 Data Understanding -> 03 Data Preparation -> 04 Data Analysis -> 05 Data Visualization -> 06 Interpret & Make Decision.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Pages 33–34'
+      },
+      {
+        id: 'L1-M-TF-4',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'OLTP vs. OLAP & DW',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'In Enterprise Data Architecture, a Data Warehouse represents the Storage & Infrastructure Layer, whereas OLAP represents the Processing & Computing Layer.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Slide 44 compares DW and OLAP: DW is the Storage & Infrastructure Layer ("The Central Library", e.g., Snowflake, BigQuery, Redshift), while OLAP is the Processing & Computing Layer ("The Smart Search Engine", e.g., SSAS, Power BI Semantic Models).',
+        explanationWrong: 'This architectural distinction between DW (storage) and OLAP (multidimensional query engine) is directly stated on Page 44.',
+        conceptSummary: 'Data Warehouse = Storage Layer (Central Library); OLAP = Processing & Computing Layer (Smart Search Engine).',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 44'
+      },
+      {
+        id: 'L1-M-TF-5',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'Nature of Data',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'Market-basket transaction records indicating whether specific retail products (e.g., bread, milk) were purchased (0 or 1) are an example of Binary and Set Data.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Binary and Set Data is a subtype of nondependency-oriented multidimensional data where attributes represent binary flags (0 or 1) for item presence or absence.',
+        explanationWrong: 'Page 52–53 explicitly defines Binary and Set Data using market-basket transactions (Bread, Milk, Diapers = 0 or 1).',
+        conceptSummary: 'Binary and Set Data uses 0/1 flags to capture item presence or absence in records like market baskets.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Pages 52–53'
+      },
+
+      // Hard T/F (5)
+      {
+        id: 'L1-H-TF-1',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'BI Definitions & Evolution',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'Operational decisions (such as adjusting daily inventory levels or tracking live KPI alerts) rely primarily on long-term macroeconomic data and multi-year investment feasibility studies.',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. Operational decisions rely on real-time transaction data, IoT sensor data, and daily sales logs via descriptive/real-time dashboards. Long-term macroeconomic and competitor data support Strategic decisions.',
+        explanationWrong: 'Matching decision tiers with data horizons is crucial: Strategic = long-term/macroeconomic; Tactical = campaign ROI/CAC; Operational = real-time/daily logs.',
+        conceptSummary: 'Strategic decisions use long-term macro data; Tactical decisions use channel/CAC data; Operational decisions use real-time transaction/IoT data.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 16'
+      },
+      {
+        id: 'L1-H-TF-2',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'OLTP vs. OLAP & DW',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'OLAP systems typically utilize a normalized 3NF schema and row-oriented storage to minimize data redundancy for rapid sub-second writes.',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. Normalized 3NF schemas and row-oriented storage are characteristics of OLTP systems. OLAP systems use Dimensional Schemas (Star / Snowflake) and Columnar-Oriented storage to accelerate multi-attribute aggregations.',
+        explanationWrong: 'Do not confuse OLTP and OLAP storage models: OLTP = 3NF + Row-oriented; OLAP = Star/Snowflake + Columnar-oriented.',
+        conceptSummary: 'OLAP uses Dimensional Schemas (Star/Snowflake) and Columnar storage for fast read aggregations across years of history.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 39'
+      },
+      {
+        id: 'L1-H-TF-3',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'OLTP vs. OLAP & DW',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'According to Eckerson (2003) in Figure 1.10, a BI system consists of four major components: a Data Warehouse (with source data), Business Analytics tools, Business Performance Management (BPM), and a User Interface (e.g., dashboard).',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Slide 41 explicitly lists these four major components of a BI system: (1) Data Warehouse with source data, (2) Business Analytics tools, (3) BPM for monitoring/analyzing performance, and (4) User Interface (browser portal/dashboard).',
+        explanationWrong: 'This four-component BI architecture from Eckerson (2003) is verbatim from Page 41.',
+        conceptSummary: 'The 4 major components of a BI system: Data Warehouse, Business Analytics environment, BPM, and User Interface.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 41'
+      },
+      {
+        id: 'L1-H-TF-4',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'Nature of Data',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'Text Data represented as an n × d document-term vector space matrix preserves the exact sequential word ordering of every sentence in the original document.',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. Slide 52 explicitly defines Text Data in this context as an "n × d document-term vector space matrix capturing normalized word frequencies while omitting exact word ordering."',
+        explanationWrong: 'Document-term matrices capture word frequencies across documents but omit exact word order (bag-of-words representation).',
+        conceptSummary: 'Document-term matrices convert unstructured text into an n × d frequency matrix while omitting exact word ordering.',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 52'
+      },
+      {
+        id: 'L1-H-TF-5',
+        lectureId: 'lec1',
+        lectureName: 'Lecture 01 (Chapter 01)',
+        topic: 'Nature of Data',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'In Network and Graph Data G = (N, A), N represents the explicit relationship links (edges) and A represents the individual data items (nodes).',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. In G = (N, A), N is the set of Nodes (data items, such as user profiles) and A is the set of explicit relationship links / Arcs / edges connecting them.',
+        explanationWrong: 'N stands for Nodes (entities) and A stands for Arcs/Edges (connections).',
+        conceptSummary: 'Graph data G = (N, A) models entities as Nodes (N) and relationships as Edges/Arcs (A).',
+        reference: 'Lecture 01 (Chapter 01 PDF), Page 57'
+      },
+
+      // ===================== LECTURE 2 (20 QUESTIONS) =====================
+      // Medium MCQ (5)
+      {
+        id: 'L2-M-MCQ-1',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'EDA Objectives & Types',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'What is Exploratory Data Analysis (EDA) primarily defined as in the data science lifecycle?',
+        options: [
+          'A critical first step involving analyzing and visualizing datasets to understand main characteristics, discover underlying patterns, detect anomalies, verify assumptions, and evaluate data quality before formal modeling',
+          'The final deployment of machine learning models into production Docker containers',
+          'The physical normalization of OLTP relational tables into Third Normal Form (3NF)',
+          'The replacement of all numerical features with categorical text labels'
+        ],
+        correctIndex: 0,
+        explanationRight: 'EDA is the critical initial step of analyzing and visualizing datasets to understand characteristics, discover patterns, detect outliers, verify assumptions, and assess data quality prior to formal modeling.',
+        explanationWrong: 'Model deployment is MLOps; 3NF normalization is OLTP database design.',
+        conceptSummary: 'EDA precedes formal modeling to uncover structure, patterns, outliers, assumptions, and data quality issues.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slide: "Statistics of data (EDA) - Definition (1)"'
+      },
+      {
+        id: 'L2-M-MCQ-2',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Data Quality Dimensions',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'In a customer table, a record shows "Age = -10". Which specific Data Quality dimension does this violate?',
+        options: ['Timeliness', 'Uniqueness', 'Validity', 'Completeness'],
+        correctIndex: 2,
+        explanationRight: 'Validity measures the extent to which data conform to predefined rules or constraints; Age = -10 violates the valid age range constraint.',
+        explanationWrong: 'Completeness refers to missing/NULL values; Uniqueness refers to duplicate records (e.g., repeated C003); Timeliness refers to up-to-date values.',
+        conceptSummary: 'The 6 Data Quality dimensions: Accuracy, Completeness, Consistency, Validity, Uniqueness, and Timeliness.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slides: "Data Quality, Data Cleaning, and Data Integration"'
+      },
+      {
+        id: 'L2-M-MCQ-3',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Missing Data (MCAR/MAR/MNAR)',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'Which missing data mechanism occurs when the probability that a value is missing is completely independent of BOTH observed features and the unobserved missing values themselves?',
+        options: [
+          'MCAR (Missing Completely at Random)',
+          'MAR (Missing at Random)',
+          'MNAR (Missing Not at Random)',
+          'MICE (Multiple Imputation by Chained Equations)'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Under MCAR (Missing Completely at Random), missingness is completely independent of all observed and unobserved variables, resulting in zero statistical bias in parameter estimates.',
+        explanationWrong: 'MAR depends systematically on observed variables; MNAR depends directly on the unobserved missing value itself; MICE is an advanced imputation algorithm.',
+        conceptSummary: 'Rubin\'s (1976) taxonomy: MCAR (independent of all variables), MAR (depends on observed data), MNAR (depends on unobserved missing value).',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slides: "Data Cleaning : Missing Values - Step (2)"'
+      },
+      {
+        id: 'L2-M-MCQ-4',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Outliers & IQR Method',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'Using the Interquartile Range (IQR) method, how are the Lower and Upper outlier boundaries defined?',
+        options: [
+          'Lower = Q1 - 1.5 × IQR ; Upper = Q3 + 1.5 × IQR',
+          'Lower = Mean - 1 × StdDev ; Upper = Mean + 1 × StdDev',
+          'Lower = Q2 - IQR ; Upper = Q2 + IQR',
+          'Lower = Min × 0.5 ; Upper = Max × 1.5'
+        ],
+        correctIndex: 0,
+        explanationRight: 'In the IQR method (and Box-and-Whiskers plots), the Lower outlier boundary is Q1 - 1.5 × IQR and the Upper outlier boundary is Q3 + 1.5 × IQR.',
+        explanationWrong: 'Mean ± 1 StdDev captures ~68% of bell-shaped data (Empirical Rule), not IQR outlier fences.',
+        conceptSummary: 'Standard IQR outlier fences: [Q1 - 1.5 × IQR, Q3 + 1.5 × IQR], where IQR = Q3 - Q1.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slides: "Data Cleaning : Outliers (IQR Method)"'
+      },
+      {
+        id: 'L2-M-MCQ-5',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Normalization & Discretization',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'Which data transformation technique rescales feature values to have a mean (μ) of 0 and a standard deviation (σ) of 1, handling outliers more robustly than Min-Max scaling?',
+        options: [
+          'Z-Score Standardization',
+          'Equal-Width Binning',
+          'Dummy Variable Encoding',
+          'Data Aggregation'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Z-Score Standardization rescales numerical features to μ = 0 and σ = 1, making it more robust to outliers than Min-Max normalization (which bounds values strictly into [0, 1]).',
+        explanationWrong: 'Equal-Width Binning is a discretization technique; Dummy Encoding converts categories to binary columns; Aggregation summarizes raw data.',
+        conceptSummary: 'Min-Max rescales to [0, 1]; Z-Score Standardization centers around mean = 0 with std dev = 1.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slides: "Data Transformation : Normalization Techniques"'
+      },
+
+      // Hard MCQ (5)
+      {
+        id: 'L2-H-MCQ-1',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Missing Data (MCAR/MAR/MNAR)',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'Given the Age sample values [19, 21, 19, 22, Missing] from the lecture\'s Traditional Imputation slide, what are the exact Mean, Median, and Mode values computed to impute the missing entry?',
+        options: [
+          'Mean = 20.25, Median = 20, Mode = 19',
+          'Mean = 20.00, Median = 21, Mode = 22',
+          'Mean = 19.75, Median = 19, Mode = 20',
+          'Mean = 20.25, Median = 19, Mode = 21'
+        ],
+        correctIndex: 0,
+        explanationRight: 'For the 4 observed ages [19, 21, 19, 22]: Sum = 81, Mean = 81/4 = 20.25; Sorted = [19, 19, 21, 22], Median = (19+21)/2 = 20; Most frequent value (Mode) = 19.',
+        explanationWrong: 'Check the arithmetic carefully: (19+21+19+22)/4 = 20.25, middle two sorted values are 19 and 21 (average 20), and 19 appears twice.',
+        conceptSummary: 'Single imputation replaces missing entries using Mean (sensitive to outliers), Median (robust to skewness), or Mode (most frequent).',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slide: "Data Cleaning : Missing Values - Step (4) Traditional Imputation"'
+      },
+      {
+        id: 'L2-H-MCQ-2',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Missing Data (MCAR/MAR/MNAR)',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'Under what specific conditions does the lecture recommend using "Listwise Deletion" versus "Column Deletion (Feature Removal)"?',
+        options: [
+          'Listwise Deletion when missing data is very small (<5%) and assumed MCAR; Column Deletion when a feature has a very high missing percentage (e.g., >40–50%)',
+          'Listwise Deletion when missing data exceeds 50% under MNAR; Column Deletion when missing data is <1%',
+          'Listwise Deletion for categorical variables only; Column Deletion for numerical variables only',
+          'Both should always be used whenever data is skewed'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Listwise Deletion (removing entire rows) is appropriate only when missingness is tiny (<5%) and MCAR. Column Deletion removes an entire variable when it has excessive missingness (>40–50%).',
+        explanationWrong: 'Using Listwise Deletion on >50% missing data or MAR/MNAR data introduces severe statistical bias and massive sample loss.',
+        conceptSummary: 'Deletion rules of thumb: Listwise (<5% missing & MCAR); Column Removal (>40–50% missing in a feature).',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slide: "Data Cleaning : Missing Values - Handling Missing Data Table"'
+      },
+      {
+        id: 'L2-H-MCQ-3',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Normalization & Discretization',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'In the Z-Score Standardization table (mean = 60, std dev = 14.14) for raw scores [40, 50, 60, 70, 80], what are the standardized Z-scores for raw score 40 and raw score 80?',
+        options: [
+          '-1.41 and +1.41',
+          '-0.71 and +0.71',
+          '-2.00 and +2.00',
+          '0.00 and +1.00'
+        ],
+        correctIndex: 0,
+        explanationRight: 'For x = 40: (40 - 60) / 14.14 = -20 / 14.14 = -1.41. For x = 80: (80 - 60) / 14.14 = +20 / 14.14 = +1.41. Raw scores 50 and 70 map to -0.71 and +0.71.',
+        explanationWrong: '-0.71 and +0.71 correspond to raw scores 50 and 70; 0.00 corresponds to the mean score of 60.',
+        conceptSummary: 'Z-Score formula z = (x - μ) / σ transforms values into standard deviation units relative to the mean.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slide: "Data Transformation - Normalization: Z-Score Standardization"'
+      },
+      {
+        id: 'L2-H-MCQ-4',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Similarity & Distance',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'Consider Point A (p) = (2, 4, 5) and Point B (q) = (5, 8, 1) from the Data Similarity slide. What is the Manhattan Distance (L1 Norm) between Point A and Point B?',
+        options: ['11', '6.40', '41', '3'],
+        correctIndex: 0,
+        explanationRight: 'Manhattan Distance (L1 Norm) sums absolute differences across dimensions: |2 - 5| + |4 - 8| + |5 - 1| = 3 + 4 + 4 = 11. (Note: Squared differences are 9 + 16 + 16 = 41, so Euclidean L2 distance = √41 ≈ 6.40).',
+        explanationWrong: '41 is the sum of squared differences, and √41 (≈6.40) is the Euclidean Distance (L2 Norm). Manhattan ("city block") distance sums absolute differences: 3 + 4 + 4 = 11.',
+        conceptSummary: 'Manhattan Distance (L1) = Σ|p_i - q_i| ("city block"); Euclidean Distance (L2) = √Σ(p_i - q_i)² ("straight-line").',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slides: "Data Similarity - How to Calculate"'
+      },
+      {
+        id: 'L2-H-MCQ-5',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Normalization & Discretization',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'What is the key structural difference between Equal-Width Binning and Equal-Frequency Binning in data discretization?',
+        options: [
+          'Equal-Width divides the range into intervals of equal numerical span (which may hold different item counts, e.g., 8, 3, 1), whereas Equal-Frequency divides data so each bin contains an equal number of items (e.g., 4, 4, 4)',
+          'Equal-Width creates categorical dummy variables, whereas Equal-Frequency computes BMI ratios',
+          'Equal-Width always produces 10 bins, whereas Equal-Frequency always produces 2 bins',
+          'Equal-Width is only used for text data, whereas Equal-Frequency is only used for graph edges'
+        ],
+        correctIndex: 0,
+        explanationRight: 'As illustrated in the lecture binning tables, Equal-Width Binning keeps interval widths uniform (yielding uneven item counts like 8, 3, 1), while Equal-Frequency Binning places an equal count of observations in each bin (e.g., 4, 4, 4).',
+        explanationWrong: 'BMI calculation (Weight / Height²) is an example of Attribute/Feature Construction, not discretization.',
+        conceptSummary: 'Discretization converts continuous variables into discrete bins via Equal-Width, Equal-Frequency, or Quartiles.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slides: "Data Transformation : Discretization (Binning)"'
+      },
+
+      // Medium T/F (5)
+      {
+        id: 'L2-M-TF-1',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'EDA Objectives & Types',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'The three primary types of Exploratory Data Analysis (EDA) are Univariate, Bivariate, and Multivariate analysis.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. The EDA slide explicitly categorizes the primary types of EDA into Univariate (1 variable), Bivariate (2 variables), and Multivariate (3+ variables).',
+        explanationWrong: 'This classification is directly shown in the "Primary Types of EDA" diagram in Lecture 02.',
+        conceptSummary: 'EDA is conducted at three levels: Univariate, Bivariate, and Multivariate.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slide: "Primary Types of EDA"'
+      },
+      {
+        id: 'L2-M-TF-2',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Outliers & IQR Method',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'Every outlier detected in a dataset is a measurement or data-entry error and must always be deleted before analysis.',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. The lecture explicitly cautions that an outlier is not necessarily an error (e.g., an annual income of $300k may be a valid high-income customer) and warns: "Do not delete valid extreme data simply to improve model metrics if it represents true population variance."',
+        explanationWrong: 'Outliers can be genuine extreme observations, measurement errors, or rare events; trimming should only be used for true errors.',
+        conceptSummary: 'Valid extreme observations represent true population variance and must not be blindly deleted.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slides: "Data Cleaning : Outliers" & "Trimming / Deletion"'
+      },
+      {
+        id: 'L2-M-TF-3',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Integration & Aggregation',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'Data Integration is the technical and architectural process of combining data from disparate, heterogeneous sources (such as CRM and Sales systems) into a unified, coherent view.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Lecture 02 defines Data Integration as combining heterogeneous sources (relational DBs, NoSQL, REST APIs, flat files) into a unified view, illustrated by joining Source 1 (CRM) and Source 2 (Sales System) on Customer ID.',
+        explanationWrong: 'This definition and CRM + Sales integration example come straight from Lecture 02.',
+        conceptSummary: 'Data Integration unifies heterogeneous data sources (e.g., CRM + Sales) into a coherent analytical view.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slide: "Data Cleaning : Data integration"'
+      },
+      {
+        id: 'L2-M-TF-4',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Normalization & Discretization',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'Creating a new BMI (Body Mass Index) attribute from raw Weight (kg) and Height (m) columns is an example of Attribute/Feature Construction.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Attribute/Feature Construction creates new features by combining or transforming raw attributes (e.g., computing BMI from Weight and Height) to capture non-linear relationships and enhance model predictive capacity.',
+        explanationWrong: 'The Patient Weight/Height -> BMI table is the exact example used in Lecture 02 for Attribute/Feature Construction.',
+        conceptSummary: 'Attribute/Feature Construction derives new informative variables (like BMI) from raw attributes.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slides: "Data Transformation : Attribute/feature construction"'
+      },
+      {
+        id: 'L2-M-TF-5',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Similarity & Distance',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'A Data Distance (dissimilarity) value of 0 indicates two identical objects, whereas normalized Data Similarity typically ranges from 0 (completely dissimilar) to 1 (identical).',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Similarity values range between 0 (completely different) and 1 (identical), whereas Distance (dissimilarity) equals 0 for identical objects and increases as objects become further apart.',
+        explanationWrong: 'Similarity and Distance move inversely: Identical objects have Similarity = 1 and Distance = 0.',
+        conceptSummary: 'Identical objects have Similarity = 1 and Distance = 0; unsupervised clustering (K-Means, DBSCAN) relies on these metrics.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slide: "Data Similarity & Distance Measures"'
+      },
+
+      // Hard T/F (5)
+      {
+        id: 'L2-H-TF-1',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Data Quality Dimensions',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'If a customer\'s actual age is 35, but the database stores 53, this represents a "Consistency" problem rather than an "Accuracy" problem.',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. Storing 53 when the customer\'s real-world age is 35 is an "Accuracy" problem (the extent to which data correctly represent the real-world value). Consistency refers to contradictions within or across datasets (e.g., Male in one system, Female in another).',
+        explanationWrong: 'Distinguish carefully: Accuracy = matches real-world truth (35 vs 53); Consistency = no internal/cross-system contradictions (Male vs Female).',
+        conceptSummary: 'Accuracy measures closeness to real-world truth; Consistency measures freedom from contradictions across records/systems.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slide: "Data Quality, Data Cleaning, and Data Integration"'
+      },
+      {
+        id: 'L2-H-TF-2',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Missing Data (MCAR/MAR/MNAR)',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'Under MNAR (Missing Not at Random), the statistical bias risk is zero, so simple listwise deletion eliminates all distortion.',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. According to the Analytical Dimension table, MNAR carries "Severe, persistent bias unless the missingness mechanism is explicitly modeled." Zero bias under deletion applies only to MCAR.',
+        explanationWrong: 'MNAR is the most complex mechanism because missingness depends directly on the unobserved missing value itself.',
+        conceptSummary: 'Bias risk: MCAR = zero bias; MAR = high bias under deletion (resolved via advanced imputation); MNAR = severe persistent bias.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slide: "Data Cleaning : Missing Values - Analytical Dimension Table"'
+      },
+      {
+        id: 'L2-H-TF-3',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Outliers & IQR Method',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'Log Transformation y = log(x) and Power Transformations (Box-Cox or Yeo-Johnson) are used in outlier handling to compress feature scale and reduce right-skewness.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Lecture 02 lists Data Transformation (Log transformation for right-skewed data, and Box-Cox / Yeo-Johnson power transformations) as a primary method to compress feature scales and reduce the relative impact of extreme values.',
+        explanationWrong: 'Log, Box-Cox, and Yeo-Johnson transformations are explicitly covered under Outliers Methods in Lecture 02.',
+        conceptSummary: 'Outlier treatment methods include Trimming (for errors), Transformation (Log, Box-Cox, Yeo-Johnson), and Imputation (Median/KNN).',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slides: "Data Cleaning : Outliers Methods"'
+      },
+      {
+        id: 'L2-H-TF-4',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Integration & Aggregation',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'Data Aggregation and Data Normalization refer to the exact same process of rescaling numerical features into the bounded range [0, 1].',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. Data Aggregation is the process where raw data is searched, gathered, and expressed in a summary, statistical format, whereas Normalization is a linear transformation rescaling features into a bounded range like [0, 1].',
+        explanationWrong: 'Aggregation summarizes data (e.g., totals/averages), while Normalization rescales feature magnitudes.',
+        conceptSummary: 'Data Aggregation summarizes raw records statistically; Data Normalization rescales numeric feature ranges.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slides: "Data Aggregation" & "Data Transformation"'
+      },
+      {
+        id: 'L2-H-TF-5',
+        lectureId: 'lec2',
+        lectureName: 'Lecture 02 (Ch. 02 - Part 01)',
+        topic: 'Missing Data (MCAR/MAR/MNAR)',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'Multiple Imputation by Chained Equations (MICE) generates several datasets with different imputed values and combines the results, making it suitable when missing data is moderate and high statistical accuracy is required.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. MICE is an advanced multiple imputation algorithm that generates multiple plausible imputed datasets and pools their analytical results to preserve statistical uncertainty and accuracy.',
+        explanationWrong: 'This exact description of MICE appears in the Handling Missing Data Algorithms table in Lecture 02.',
+        conceptSummary: 'MICE (Multiple Imputation by Chained Equations) creates multiple imputed datasets and combines estimates for statistical rigor.',
+        reference: 'Lecture 02 (Ch. 02 Part 01 PPTX), Slide: "Data Cleaning : Missing Values - Handling Missing Data Table"'
+      },
+
+      // ===================== LECTURE 3 (20 QUESTIONS) =====================
+      // Medium MCQ (5)
+      {
+        id: 'L3-M-MCQ-1',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Central Tendency (Mean/Median/Mode)',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'Which measure of central location is interpreted physically as the "balance point" (fulcrum) of a distribution, and is heavily influenced by outliers?',
+        options: ['Mean', 'Median', 'Mode', 'Interquartile Range (IQR)'],
+        correctIndex: 0,
+        explanationRight: 'The Mean is the balance point of the distribution where positive deviations counterbalance negative deviations, and it is highly sensitive to unusually small or large outliers.',
+        explanationWrong: 'The Median is the middle value and is not influenced by outliers; the Mode is the most frequent observation; IQR is a measure of spread.',
+        conceptSummary: 'The Mean acts as the distribution\'s fulcrum/balance point and is pulled toward extreme outliers.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 9, 11, 14'
+      },
+      {
+        id: 'L3-M-MCQ-2',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Distribution Shape & Skewness',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'In a Right-Skewed distribution (with a longer tail to the right), what is the typical relationship between the Mean and the Median?',
+        options: [
+          'Mean is larger than the Median (Mean > Median)',
+          'Mean is smaller than the Median (Mean < Median)',
+          'Mean is always equal to the Median (Mean = Median)',
+          'Mean is always negative'
+        ],
+        correctIndex: 0,
+        explanationRight: 'In a Right-Skewed distribution, extreme values in the right-hand tail pull the mean upward, making Mean > Median (e.g., per capita CO2 emissions where mean = 4.6 and median = 1.8).',
+        explanationWrong: 'Mean < Median occurs in Left-Skewed distributions; Mean = Median occurs in Perfectly Symmetric distributions.',
+        conceptSummary: 'The mean is always pulled in the direction of the longer tail: Left-skewed (Mean < Median), Symmetric (Mean = Median), Right-skewed (Mean > Median).',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 18–21'
+      },
+      {
+        id: 'L3-M-MCQ-3',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Variability (Range/IQR/Variance/Std)',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'Comparing University A (Mean = 75, Std Dev = 10.8, Range = 40) and University B (Mean = 75, Std Dev = 23.7, Range = 80), which statistical conclusion is accurate?',
+        options: [
+          'University A has higher consistency and lower dispersion, with student scores closely clustered around the mean of 75',
+          'University B has more uniform, stable student performance with no low scores',
+          'Both universities have identical score variability because they share the same mean of 75',
+          'University A has a wider spread of test scores than University B'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Even though both universities share Mean = 75, University A\'s much lower standard deviation (10.8 vs 23.7) and smaller range (40 vs 80) prove higher consistency and lower dispersion.',
+        explanationWrong: 'Measures of center alone are insufficient; equal means can hide vastly different dispersions.',
+        conceptSummary: 'Low standard deviation indicates scores tightly clustered around the mean (consistency); high std dev indicates wide dispersion.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 28–32'
+      },
+      {
+        id: 'L3-M-MCQ-4',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Empirical Rule & Z-Score',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'According to the Empirical Rule, if a distribution of data is unimodal and approximately symmetric with a bell shape, approximately what percentage of observations fall within 2 standard deviations of the mean (x̄ ± 2s)?',
+        options: ['68%', '95%', '99.7% (nearly all)', '50%'],
+        correctIndex: 1,
+        explanationRight: 'For a bell-shaped distribution, the Empirical Rule states: ~68% fall within ±1s, ~95% fall within ±2s, and all or nearly all observations fall within ±3s.',
+        explanationWrong: '68% corresponds to ±1 standard deviation; nearly all observations correspond to ±3 standard deviations.',
+        conceptSummary: 'Empirical Rule (bell-shaped data): ±1s ≈ 68%, ±2s ≈ 95%, ±3s ≈ nearly all observations.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 49–50'
+      },
+      {
+        id: 'L3-M-MCQ-5',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Covariance & Correlation',
+        difficulty: 'Medium',
+        type: 'MCQ',
+        question: 'What is a major advantage of the Pearson Correlation Coefficient (r) over Sample Covariance (s_xy) when measuring the linear relationship between two variables?',
+        options: [
+          'Correlation is dimensionless (unit-free) and bounded between -1.0 and +1.0, whereas covariance depends on the units of measurement',
+          'Correlation can only be positive, whereas covariance can be negative',
+          'Correlation measures non-linear curved relationships, whereas covariance only measures categorical data',
+          'Correlation does not require calculating variable means'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Covariance depends on measurement units (e.g., measuring height in inches vs. feet inflates covariance), whereas Correlation divides covariance by σ_X · σ_Y, producing a standardized, unit-free scale from -1 to +1.',
+        explanationWrong: 'Both covariance and correlation measure linear association and can be positive, negative, or zero.',
+        conceptSummary: 'Correlation r = Cov(X,Y) / (σ_X · σ_Y) removes measurement units and standardizes linear strength on [-1, +1].',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 63–65'
+      },
+
+      // Hard MCQ (5)
+      {
+        id: 'L3-H-MCQ-1',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Central Tendency (Mean/Median/Mode)',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'In the sample of 12 business school graduates\' monthly starting salaries (Page 10 & 17), the total sum of the 12 salaries is $42,480 and the middle two sorted salaries (6th and 7th) are $3,490 and $3,520. What are the exact Mean and Median salaries?',
+        options: [
+          'Mean = $3,540 and Median = $3,505',
+          'Mean = $3,505 and Median = $3,540',
+          'Mean = $3,540 and Median = $3,490',
+          'Mean = $3,520 and Median = $3,505'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Mean = $42,480 / 12 = $3,540 (Page 10). Since n = 12 is even, Median is the average of the 6th and 7th sorted observations: (3490 + 3520) / 2 = $3,505 (Page 17).',
+        explanationWrong: 'Check both formulas: Mean divides total sum by n=12 ($3,540); even-n Median averages positions n/2 and (n/2)+1 ($3,505).',
+        conceptSummary: 'For even n, Median = (x_(n/2) + x_(n/2 + 1)) / 2; Mean = Σx_i / n.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 10 & 17'
+      },
+      {
+        id: 'L3-H-MCQ-2',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Variability (Range/IQR/Variance/Std)',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'In the questionnaire asking "How many children do you think is ideal for a family?", Men responded [0, 0, 0, 2, 4, 4, 4] (n = 7, Mean = 2). Given Σ(x - x̄)² = 24, what are the sample variance (s²) and sample standard deviation (s_M)?',
+        options: [
+          's² = 4.0 and s_M = 2.0',
+          's² = 3.43 and s_M = 1.85',
+          's² = 24.0 and s_M = 4.90',
+          's² = 2.0 and s_M = 1.41'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Sample variance divides the sum of squared deviations by (n - 1): s² = 24 / (7 - 1) = 24 / 6 = 4.0. The sample standard deviation is s_M = √4 = 2.0 (compared to Women\'s s = 1.2).',
+        explanationWrong: 'Sample variance uses denominator (n - 1) = 6, NOT n = 7. Thus 24 / 6 = 4, and √4 = 2.0.',
+        conceptSummary: 'Sample variance s² = Σ(x - x̄)² / (n - 1), and sample standard deviation s = √s².',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 42–47'
+      },
+      {
+        id: 'L3-H-MCQ-3',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Empirical Rule & Z-Score',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'A student scores x = 90 on an exam where the class mean is μ = 70 and standard deviation is σ = 10. What is the student\'s Z-score and its exact interpretation?',
+        options: [
+          'z = +2.0, meaning the student scored 2 standard deviations ABOVE the class mean',
+          'z = -2.0, meaning the student scored 2 standard deviations BELOW the class mean',
+          'z = +0.5, meaning the student scored half a standard deviation above the mean',
+          'z = +20.0, meaning the student scored 20 standard deviations above the mean'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Using z = (x - μ) / σ = (90 - 70) / 10 = 20 / 10 = +2.0. A positive Z-score indicates the observation is 2.0 standard deviations ABOVE the mean.',
+        explanationWrong: 'Remember to divide (x - μ) by σ: (90 - 70) / 10 = +2.0 (not +20, and positive since 90 > 70).',
+        conceptSummary: 'Z-score z_i = (x_i - x̄) / s measures how many standard deviations an observation lies above (+) or below (-) the mean.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 53–54'
+      },
+      {
+        id: 'L3-H-MCQ-4',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Covariance & Correlation',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'In the Worker Hours Worked (X) vs. Production Units (Y) example (n = 5 workers, Pages 66–69), Σ(X_i - X̄)(Y_i - Ȳ) = 340, Σ(X_i - X̄)² = 40, and Σ(Y_i - Ȳ)² = 3000. What are the Sample Covariance Cov(X,Y) and Pearson Correlation (r)?',
+        options: [
+          'Cov(X,Y) = 85 and r ≈ +0.9815',
+          'Cov(X,Y) = 68 and r ≈ +0.8500',
+          'Cov(X,Y) = 340 and r ≈ -0.9815',
+          'Cov(X,Y) = 85 and r ≈ +0.3400'
+        ],
+        correctIndex: 0,
+        explanationRight: 'Cov(X,Y) = 340 / (n - 1) = 340 / 4 = 85. Pearson r = 340 / √(40 × 3000) = 340 / √120,000 = 340 / 346.41 ≈ +0.9815 (very strong positive linear relationship).',
+        explanationWrong: 'Sample covariance divides 340 by (n - 1) = 4 to give 85, and r divides 340 by √(40 × 3000) ≈ 346.41 to give +0.9815.',
+        conceptSummary: 'Sample Cov(X,Y) = Σ(x_i - x̄)(y_i - ȳ)/(n - 1); Pearson r = Σ(x_i - x̄)(y_i - ȳ) / √[Σ(x_i - x̄)² · Σ(y_i - ȳ)²].',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 66–69'
+      },
+      {
+        id: 'L3-H-MCQ-5',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Quartiles & Percentiles',
+        difficulty: 'Hard',
+        type: 'MCQ',
+        question: 'In the 2008 Company Profits dataset (in $ billions) sorted as [7, 8, 9, 10, 11, 12, 13, 13, 14, 17, 17, 45], what are Q1, Q2 (Median), Q3, and the Interquartile Range (IQR)?',
+        options: [
+          'Q1 = 9.5, Q2 = 12.5, Q3 = 15.5, and IQR = $6 billion',
+          'Q1 = 9.0, Q2 = 12.0, Q3 = 17.0, and IQR = $8 billion',
+          'Q1 = 10.0, Q2 = 13.0, Q3 = 14.0, and IQR = $4 billion',
+          'Q1 = 8.5, Q2 = 12.5, Q3 = 17.0, and IQR = $8.5 billion'
+        ],
+        correctIndex: 0,
+        explanationRight: 'For n = 12 sorted values: Q1 = (9 + 10)/2 = 9.5; Q2 (Median) = (12 + 13)/2 = 12.5; Q3 = (14 + 17)/2 = 15.5; and IQR = Q3 - Q1 = 15.5 - 9.5 = $6 billion.',
+        explanationWrong: 'Each half has 6 values, so Q1 averages the 3rd & 4th values (9 & 10 = 9.5) and Q3 averages the 9th & 10th values (14 & 17 = 15.5).',
+        conceptSummary: 'IQR = Q3 - Q1 measures the spread of the middle 50% of the data and resists extreme outliers (like Exxon Mobil\'s $45B).',
+        reference: 'Lecture 03 (Chapter 03 PDF), Page 72'
+      },
+
+      // Medium T/F (5)
+      {
+        id: 'L3-M-TF-1',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Central Tendency (Mean/Median/Mode)',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'When the sample size n is odd, the median is always equal to one of the actual observed values in the sorted dataset.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Page 13 and 16 state that when n is odd, the median is the exact middle value located at position (n + 1)/2, which is always an observed value in the sample.',
+        explanationWrong: 'Unlike the mean (which usually does not equal any observed value), an odd-n median is always an actual data point.',
+        conceptSummary: 'For odd n, Median = x_((n+1)/2), which is always an observed sample value.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 13 & 16'
+      },
+      {
+        id: 'L3-M-TF-2',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Variability (Range/IQR/Variance/Std)',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'The Range (Largest Observation - Smallest Observation) is seldom used as the sole measure of variability because it is based on only two observations and is highly influenced by extreme outliers.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. As demonstrated on Pages 34–35, adding a single $15,000 outlier to graduate salaries jumps the range from $400 to $11,800 because it depends solely on x_max and x_min.',
+        explanationWrong: 'This limitation of the Range is explicitly demonstrated in the graduate salaries example on Pages 34–35.',
+        conceptSummary: 'Range = x_max - x_min ignores interior data points and is heavily distorted by single extreme outliers.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 34–35'
+      },
+      {
+        id: 'L3-M-TF-3',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Variability (Range/IQR/Variance/Std)',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'Except for rounding effects, the sum of all deviations from the sample mean Σ(x - x̄) is always equal to zero.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Because the mean is the balance point of the distribution, positive deviations above the mean exactly counterbalance negative deviations below the mean, making Σ(x - x̄) = 0.',
+        explanationWrong: 'Because Σ(x - x̄) = 0 always, variance and standard deviation must square the deviations before averaging.',
+        conceptSummary: 'Σ(x - x̄) = 0 always; therefore, variance averages squared deviations Σ(x - x̄)² / (n - 1).',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 41 & 48'
+      },
+      {
+        id: 'L3-M-TF-4',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Covariance & Correlation',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'A negative covariance (s_xy < 0) indicates that two variables tend to move in opposite directions—when values of X increase, values of Y tend to decrease (such as product price and market demand).',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Page 62 explicitly defines Negative Covariance (< 0) as two variables moving in opposite directions, giving the example of product price and market demand.',
+        explanationWrong: 'Positive covariance (> 0) means moving in the same direction; negative covariance (< 0) means moving in opposite directions.',
+        conceptSummary: 'Cov > 0: variables move together; Cov < 0: variables move oppositely; Cov ≈ 0: no linear relationship.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Page 62'
+      },
+      {
+        id: 'L3-M-TF-5',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Central Tendency (Mean/Median/Mode)',
+        difficulty: 'Medium',
+        type: 'TF',
+        question: 'Among the three measures of central tendency, the Mode can be used at the Nominal level of measurement, whereas the Mean requires Metrical (quantitative) data.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Page 22 maps levels of measurement to central tendency: Mode applies to Nominal data (and higher), Median requires at least Ordinal data, and Mean requires Metrical (quantitative) data.',
+        explanationWrong: 'This hierarchy (Nominal -> Mode, Ordinal -> Median, Metrical -> Mean) is illustrated on Page 22.',
+        conceptSummary: 'Measurement levels: Mode works for Nominal data; Median requires Ordinal+; Mean requires Metrical data.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Page 22'
+      },
+
+      // Hard T/F (5)
+      {
+        id: 'L3-H-TF-1',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Distribution Shape & Skewness',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'A distribution with a Skewness value of -0.85 is moderately skewed to the right, whereas a distribution with a Skewness value of +1.62 is highly skewed to the left.',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. Negative skewness (-0.85, Panel A) indicates a distribution moderately skewed to the LEFT, whereas positive skewness (+1.62, Panel D) indicates a distribution highly skewed to the RIGHT. Symmetric distributions have Skewness = 0.',
+        explanationWrong: 'The sign of skewness matches the direction of the longer tail: negative (-) = left-skewed; positive (+) = right-skewed.',
+        conceptSummary: 'Skewness < 0 means Left-Skewed; Skewness = 0 means Symmetric; Skewness > 0 means Right-Skewed.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Page 52'
+      },
+      {
+        id: 'L3-H-TF-2',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Empirical Rule & Z-Score',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'A Z-score of zero (z_i = 0) indicates that the observation\'s value is equal to the sample mean (x_i = x̄).',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Since z_i = (x_i - x̄) / s, when x_i = x̄, the numerator is 0, so z_i = 0. Values above the mean have z > 0, and values below the mean have z < 0.',
+        explanationWrong: 'Page 54 explicitly confirms: "A z-score of zero indicates that the value of the observation is equal to the mean."',
+        conceptSummary: 'z = 0 at the mean; z > 0 above the mean; z < 0 below the mean.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Page 54'
+      },
+      {
+        id: 'L3-H-TF-3',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Covariance & Correlation',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'In the Stereo and Sound Equipment Store example (Number of Commercials X vs. Sales Volume Y, n = 10 weeks), the sum of cross-deviations Σ(x_i - x̄)(y_i - ȳ) is 99, giving a sample covariance s_xy = 11.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Page 61 shows the complete calculation table where Σ(x_i - x̄)(y_i - ȳ) = 99 and n = 10, so s_xy = 99 / (10 - 1) = 99 / 9 = 11.',
+        explanationWrong: 'This exact calculation (99 / (10 - 1) = 11) is verified on Page 61 of Lecture 03.',
+        conceptSummary: 'Sample covariance divides the sum of cross-product deviations by (n - 1).',
+        reference: 'Lecture 03 (Chapter 03 PDF), Page 61'
+      },
+      {
+        id: 'L3-H-TF-4',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Variability (Range/IQR/Variance/Std)',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'In the cereal sodium dataset (mean x̄ = 167 mg), Honeycomb (210 mg) has a positive deviation of +43 mg, while Honey Smacks (50 mg) has a negative deviation of -117 mg.',
+        options: ['True', 'False'],
+        correctIndex: 0,
+        explanationRight: 'True. Page 40 computes both deviations: 210 - 167 = +43 (above the mean) and 50 - 167 = -117 (below the mean).',
+        explanationWrong: 'Deviation is always (x - x̄): observations above the mean yield positive deviations, and observations below yield negative deviations.',
+        conceptSummary: 'Deviation (x - x̄) is positive when x > x̄ and negative when x < x̄.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 40–41'
+      },
+      {
+        id: 'L3-H-TF-5',
+        lectureId: 'lec3',
+        lectureName: 'Lecture 03 (Ch. 02 Pt.2 / Ch. 03)',
+        topic: 'Covariance & Correlation',
+        difficulty: 'Hard',
+        type: 'TF',
+        question: 'A Pearson correlation coefficient of r = 0.00 proves that there is no relationship of any kind (neither linear nor non-linear) between variables X and Y.',
+        options: ['True', 'False'],
+        correctIndex: 1,
+        explanationRight: 'False. Correlation (r = 0.00) specifically indicates "No Linear Correlation" (movement in X provides no linear prediction for Y), but variables could still have a strong non-linear (curved) relationship.',
+        explanationWrong: 'Page 64 & 70 emphasize that r measures the direction and strength of a LINEAR relationship specifically.',
+        conceptSummary: 'r = 0.00 means no LINEAR correlation; non-linear relationships may still exist.',
+        reference: 'Lecture 03 (Chapter 03 PDF), Pages 64 & 70'
+      }
+    ];
+
+    // =========================================================================
+    // 2. ACHIEVEMENT BADGES & REFERENCE STUDY NOTES DATA
+    // =========================================================================
+    const BADGES = [
+      { id: 'first_step', icon: '🚀', title: 'BI Pioneer', desc: 'Answer your first 5 questions', check: (st) => Object.keys(st.masteredIds).length + Object.keys(st.wrongBank).length >= 5 },
+      { id: 'lec1_master', icon: '🏛️', title: 'BI Architect', desc: 'Master 80%+ of Lecture 1', check: (st) => getLectureMasteryPct('lec1', st) >= 80 },
+      { id: 'lec2_master', icon: '🧹', title: 'Data Wrangler', desc: 'Master 80%+ of Lecture 2', check: (st) => getLectureMasteryPct('lec2', st) >= 80 },
+      { id: 'lec3_master', icon: '📈', title: 'Stats Virtuoso', desc: 'Master 80%+ of Lecture 3', check: (st) => getLectureMasteryPct('lec3', st) >= 80 },
+      { id: 'mistake_crusher', icon: '🛡️', title: 'Mistake Crusher', desc: 'Fix a wrong answer in Revision Mode', check: (st) => st.fixedMistakesCount >= 1 },
+      { id: 'exam_ace', icon: '🎓', title: 'Exam Ready', desc: 'Score 90%+ on any quiz or exam', check: (st) => st.bestSessionPct >= 90 }
+    ];
+
+    const CONCEPT_NOTES = [
+      {
+        lecture: 'Lecture 01 (Chapter 01: Overview of BI, Analytics, BI Process & Data)',
+        items: [
+          { term: 'BI Definition (Howard Dresner, 1989)', ref: 'Page 17', text: 'An umbrella term that combines architectures, tools, databases, analytical tools, applications, and methodologies to improve business decision-making by using fact-based support systems.' },
+          { term: 'DIKW Pyramid (Ackoff, 1989)', ref: 'Pages 28–30', text: 'Data (raw symbols/facts) → Information (Data + Context: Who, What, Where, When) → Knowledge (Information + Domain Experience/Rules: How, Why) → Wisdom (informed decisions).' },
+          { term: '4 Types of Analytics', ref: 'Pages 31–32', text: 'Descriptive (What happened?), Diagnostic (Why did it happen?), Predictive (What will happen?), Prescriptive (What action should be taken? via optimization & simulation).' },
+          { term: 'OLTP vs. OLAP & Data Warehouse', ref: 'Pages 37–44', text: 'OLTP: 80%+ writes, 3NF normalized, row-oriented, sub-second operational transactions. OLAP: 99%+ reads, Star/Snowflake schema, columnar-oriented historical analytics. Data Warehouse (Inmon): subject-oriented, integrated, time-variant, nonvolatile repository.' },
+          { term: 'Taxonomy of Data', ref: 'Pages 47–58', text: 'Nondependency-oriented (Quantitative Multidimensional, Categorical/Mixed, Binary/Set, Text document-term matrix) vs. Dependency-oriented (Time-Series, Discrete Sequences/Strings, Spatial, Network/Graph G=(N,A)).' }
+        ]
+      },
+      {
+        lecture: 'Lecture 02 (Chapter 02 - Part 01: Data Preprocessing & Quality)',
+        items: [
+          { term: '6 Data Quality Dimensions', ref: 'Data Quality Slide', text: 'Accuracy (matches real-world value), Completeness (no NULLs), Consistency (no cross-system contradictions), Validity (conforms to rules, e.g., Age ≥ 0), Uniqueness (no duplicate IDs), Timeliness (up-to-date).' },
+          { term: 'Rubin\'s (1976) Missing Data Mechanisms', ref: 'Missing Values Step 2', text: 'MCAR (independent of all variables; zero bias), MAR (depends on observed variables; resolved via advanced imputation), MNAR (depends on unobserved missing value itself; severe bias).' },
+          { term: 'Outlier Detection (IQR Method)', ref: 'Outliers IQR Slide', text: 'Sort data → Find Q1, Q2, Q3 → IQR = Q3 - Q1 → Lower Fence = Q1 - 1.5 × IQR; Upper Fence = Q3 + 1.5 × IQR. Treatments: Trimming (errors only), Transformation (Log, Box-Cox, Yeo-Johnson), Imputation (Median/KNN).' },
+          { term: 'Normalization & Discretization', ref: 'Data Transformation Slides', text: 'Min-Max Normalization rescales to [0, 1]. Z-Score Standardization rescales to μ = 0, σ = 1. Discretization converts continuous data into bins via Equal-Width, Equal-Frequency, or Quartiles.' },
+          { term: 'Distance Metrics (L1 & L2)', ref: 'Data Similarity Slides', text: 'Manhattan Distance (L1 Norm / city-block) = Σ|p_i - q_i|. Euclidean Distance (L2 Norm / straight-line) = √Σ(p_i - q_i)². Similarity = 1 and Distance = 0 for identical points.' }
+        ]
+      },
+      {
+        lecture: 'Lecture 03 (Chapter 02 - Part 02 / Ch. 03: Descriptive & Diagnostic Analysis)',
+        items: [
+          { term: 'Measures of Central Location', ref: 'Pages 8–22', text: 'Mean x̄ = (Σx_i)/n (balance point/fulcrum, sensitive to outliers). Median = middle sorted value at (n+1)/2 for odd n, or average of n/2 and (n/2)+1 for even n (outlier-resistant). Mode = most frequent value (valid for Nominal data).' },
+          { term: 'Skewness & Mean-Median Relation', ref: 'Pages 20–21, 51–52', text: 'Symmetric (Skewness = 0): Mean = Median = Mode. Left-Skewed (Skewness < 0): Mean < Median. Right-Skewed (Skewness > 0): Mean > Median. Mean is pulled toward the longer tail.' },
+          { term: 'Variability & Standard Deviation', ref: 'Pages 34–48', text: 'Range = x_max - x_min. IQR = Q3 - Q1 (middle 50%). Sample Variance s² = Σ(x - x̄)² / (n - 1); Sample Std Dev s = √s². Note: Σ(x - x̄) always equals 0.' },
+          { term: 'Empirical Rule & Z-Score', ref: 'Pages 49–54', text: 'For bell-shaped distributions: x̄ ± 1s ≈ 68%, x̄ ± 2s ≈ 95%, x̄ ± 3s ≈ nearly all. Z-score z_i = (x_i - x̄)/s measures standard deviations above (+) or below (-) the mean.' },
+          { term: 'Covariance & Pearson Correlation (r)', ref: 'Pages 56–70', text: 'Sample Covariance s_xy = Σ(x_i - x̄)(y_i - ȳ)/(n - 1) (unit-dependent). Pearson Correlation r = Cov(X,Y)/(σ_X · σ_Y) is unit-free on [-1.0, +1.0] measuring linear direction and strength.' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (LOCALSTORAGE PERSISTENCE)
+    // =========================================================================
+    const STORAGE_KEY = 'bis401_smart_platform_v1';
+
+    let appState = {
+      masteredIds: {},       // { questionId: true }
+      attemptedStats: {},    // { questionId: { attempts: n, correct: n } }
+      wrongBank: {},         // { questionId: { selectedIndex: number, timestamp: string } }
+      fixedMistakesCount: 0,
+      bestSessionPct: 0,
+      totalAnswered: 0,
+      totalCorrect: 0
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load localStorage state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Could not save localStorage state:', e);
+      }
+    }
+
+    // Active Quiz Session State
+    let session = {
+      active: false,
+      mode: 'practice', // 'practice' | 'exam'
+      title: '',
+      questions: [],
+      currentIndex: 0,
+      userAnswers: {},  // { index: optionIndex }
+      timerInterval: null,
+      secondsRemaining: 0,
+      isRetryWrongMode: false
+    };
+
+    // Configurator State
+    let quizConfig = {
+      mode: 'practice',
+      lecture: 'all',
+      difficulty: 'All',
+      qtype: 'All'
+    };
+
+    let currentWrongFilter = 'all';
+
+    // =========================================================================
+    // 4. NAVIGATION & UI RENDERING
+    // =========================================================================
+    function switchView(viewName) {
+      if (session.active && viewName !== 'quiz') {
+        clearInterval(session.timerInterval);
+        session.active = false;
+      }
+
+      const views = ['dashboard', 'practice-setup', 'quiz', 'results', 'revision', 'analytics', 'concepts'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update Desktop & Mobile Nav Active Styles
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('text-slate-300');
+      });
+      const activeNav = document.getElementById(`nav-${viewName}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-blue-600', 'text-white');
+        activeNav.classList.remove('text-slate-300');
+      }
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      const activeMNav = document.getElementById(`mnav-${viewName}`);
+      if (activeMNav) {
+        activeMNav.classList.add('bg-blue-600', 'text-white');
+        activeMNav.classList.remove('bg-slate-800', 'text-slate-300');
+      }
+
+      // Refresh view-specific data
+      if (viewName === 'dashboard') renderDashboard();
+      if (viewName === 'practice-setup') updateConfigCount();
+      if (viewName === 'revision') renderWrongAnswersView();
+      if (viewName === 'analytics') renderAnalyticsView();
+      if (viewName === 'concepts') renderConceptsView();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getLectureMasteryPct(lectureId, stateObj = appState) {
+      const lecQs = QUESTION_BANK.filter(q => q.lectureId === lectureId);
+      if (!lecQs.length) return 0;
+      const masteredCount = lecQs.filter(q => stateObj.masteredIds[q.id]).length;
+      return Math.round((masteredCount / lecQs.length) * 100);
+    }
+
+    function updateGlobalBadgesAndCounters() {
+      const totalMastered = Object.keys(appState.masteredIds).length;
+      const overallMasteryPct = Math.round((totalMastered / QUESTION_BANK.length) * 100);
+      const wrongCount = Object.keys(appState.wrongBank).length;
+      const accuracyPct = appState.totalAnswered > 0
+        ? Math.round((appState.totalCorrect / appState.totalAnswered) * 100)
+        : 0;
+
+      document.getElementById('header-mastery-pct').textContent = `${overallMasteryPct}%`;
+      document.getElementById('nav-wrong-badge').textContent = wrongCount;
+      document.getElementById('mnav-wrong-badge').textContent = wrongCount;
+      document.getElementById('hero-wrong-count').textContent = wrongCount;
+
+      document.getElementById('kpi-mastered').textContent = totalMastered;
+      document.getElementById('kpi-mastered-bar').style.width = `${overallMasteryPct}%`;
+      document.getElementById('kpi-accuracy').textContent = `${accuracyPct}%`;
+      document.getElementById('kpi-attempts-label').textContent = `${appState.totalAnswered} answered`;
+      document.getElementById('kpi-wrong').textContent = wrongCount;
+    }
+
+    function renderDashboard() {
+      updateGlobalBadgesAndCounters();
+
+      // Render Lecture Cards
+      const grid = document.getElementById('lectures-grid');
+      grid.innerHTML = LECTURES.map(lec => {
+        const lecQs = QUESTION_BANK.filter(q => q.lectureId === lec.id);
+        const mastered = lecQs.filter(q => appState.masteredIds[q.id]).length;
+        const pct = Math.round((mastered / lecQs.length) * 100);
+        const wrongInLec = lecQs.filter(q => appState.wrongBank[q.id]).length;
+
+        const colorMap = {
+          blue: { badge: 'bg-blue-50 text-blue-700 border-blue-200', bar: 'bg-blue-600', btn: 'bg-blue-600 hover:bg-blue-700 text-white' },
+          emerald: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 'bg-emerald-600', btn: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
+          indigo: { badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', bar: 'bg-indigo-600', btn: 'bg-indigo-600 hover:bg-indigo-700 text-white' }
+        }[lec.color];
+
+        return `
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm card-hover flex flex-col justify-between space-y-5">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full text-xs font-bold border ${colorMap.badge}">
+                  ${lec.code} • ${lec.chapter}
+                </span>
+                ${wrongInLec > 0 ? `<span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full">${wrongInLec} to review</span>` : `<span class="text-xs font-semibold text-slate-400">20 Qs</span>`}
+              </div>
+
+              <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${lec.title}</h3>
+              <p class="text-xs text-slate-500">📄 ${lec.sourceFile}</p>
+
+              <!-- Topic Pills -->
+              <div class="flex flex-wrap gap-1.5 pt-1">
+                ${lec.topics.map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium">${t}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-4 pt-2 border-t border-slate-100">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-1.5">
+                  <span class="text-slate-600">Mastery Progress (${mastered}/20)</span>
+                  <span class="text-slate-900 font-bold">${pct}%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2">
+                  <div class="${colorMap.bar} h-2 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button onclick="startQuickQuiz('${lec.id}', 'All', 'practice')" class="col-span-3 py-2.5 px-3 rounded-xl ${colorMap.btn} font-bold text-xs shadow-sm transition">
+                  Practice All 20 Questions
+                </button>
+                <button onclick="startQuickQuiz('${lec.id}', 'Medium', 'practice')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-semibold text-xs transition">
+                  Medium (10)
+                </button>
+                <button onclick="startQuickQuiz('${lec.id}', 'Hard', 'practice')" class="py-2 px-2 rounded-xl bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-slate-700 font-semibold text-xs transition">
+                  Hard (10)
+                </button>
+                <button onclick="startQuickQuiz('${lec.id}', 'All', 'exam')" class="py-2 px-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
+                  ⏱ Exam
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Achievement Badges
+      let unlockedCount = 0;
+      const badgesGrid = document.getElementById('badges-grid');
+      badgesGrid.innerHTML = BADGES.map(b => {
+        const unlocked = b.check(appState);
+        if (unlocked) unlockedCount++;
+        return `
+          <div class="p-3.5 rounded-2xl border ${unlocked ? 'bg-gradient-to-br from-amber-50 to-yellow-50/60 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-60'} transition">
+            <div class="flex items-center gap-2.5">
+              <div class="text-2xl ${unlocked ? '' : 'grayscale'}">${b.icon}</div>
+              <div>
+                <div class="text-xs font-extrabold text-slate-900">${b.title}</div>
+                <div class="text-[11px] text-slate-600 leading-tight mt-0.5">${b.desc}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('badges-count-label').textContent = `${unlockedCount} / ${BADGES.length} Unlocked`;
+    }
+
+    // =========================================================================
+    // 5. QUIZ & TIMED EXAM ENGINE
+    // =========================================================================
+    function selectConfig(key, value) {
+      quizConfig[key] = value;
+
+      if (key === 'mode') {
+        document.querySelectorAll('.cfg-mode-btn').forEach(el => {
+          el.classList.remove('border-blue-600', 'bg-blue-50/70');
+          el.classList.add('border-slate-200', 'bg-white');
+        });
+        const active = document.getElementById(`cfg-mode-${value}`);
+        active.classList.add('border-blue-600', 'bg-blue-50/70');
+        active.classList.remove('border-slate-200', 'bg-white');
+      }
+
+      if (key === 'lecture') {
+        document.querySelectorAll('.cfg-lec-btn').forEach(el => {
+          el.classList.remove('border-blue-600', 'bg-blue-50/70');
+          el.classList.add('border-slate-200', 'bg-white');
+        });
+        const active = document.getElementById(`cfg-lec-${value}`);
+        active.classList.add('border-blue-600', 'bg-blue-50/70');
+        active.classList.remove('border-slate-200', 'bg-white');
+      }
+
+      if (key === 'difficulty') {
+        document.querySelectorAll('.cfg-diff-btn').forEach(el => {
+          el.classList.remove('border-blue-600', 'bg-blue-50', 'text-blue-900');
+          el.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+        });
+        const active = document.getElementById(`cfg-diff-${value}`);
+        active.classList.add('border-blue-600', 'bg-blue-50', 'text-blue-900');
+        active.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+      }
+
+      if (key === 'qtype') {
+        document.querySelectorAll('.cfg-type-btn').forEach(el => {
+          el.classList.remove('border-blue-600', 'bg-blue-50', 'text-blue-900');
+          el.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+        });
+        const active = document.getElementById(`cfg-type-${value}`);
+        active.classList.add('border-blue-600', 'bg-blue-50', 'text-blue-900');
+        active.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+      }
+
+      updateConfigCount();
+    }
+
+    function getFilteredQuestions(lecture, difficulty, qtype) {
+      return QUESTION_BANK.filter(q => {
+        const matchLec = lecture === 'all' || q.lectureId === lecture;
+        const matchDiff = difficulty === 'All' || q.difficulty === difficulty;
+        const matchType = qtype === 'All' || q.type === qtype;
+        return matchLec && matchDiff && matchType;
+      });
+    }
+
+    function updateConfigCount() {
+      const qs = getFilteredQuestions(quizConfig.lecture, quizConfig.difficulty, quizConfig.qtype);
+      document.getElementById('cfg-matching-count').textContent = qs.length;
+    }
+
+    function launchConfiguredQuiz() {
+      const qs = getFilteredQuestions(quizConfig.lecture, quizConfig.difficulty, quizConfig.qtype);
+      if (!qs.length) return;
+      const lecLabel = quizConfig.lecture === 'all' ? 'Complete Course' : LECTURES.find(l => l.id === quizConfig.lecture).code;
+      const title = `${quizConfig.mode === 'exam' ? 'Timed Exam' : 'Practice'}: ${lecLabel} (${quizConfig.difficulty})`;
+      beginQuizSession(qs, quizConfig.mode, title, false);
+    }
+
+    function startQuickQuiz(lectureId, difficulty, mode) {
+      const qs = getFilteredQuestions(lectureId, difficulty, 'All');
+      const lecLabel = lectureId === 'all' ? 'Complete Course' : LECTURES.find(l => l.id === lectureId).code;
+      const title = `${mode === 'exam' ? 'Timed Exam' : 'Practice'}: ${lecLabel} (${difficulty})`;
+      beginQuizSession(qs, mode, title, false);
+    }
+
+    function startWrongAnswersQuiz() {
+      const wrongIds = Object.keys(appState.wrongBank);
+      const qs = QUESTION_BANK.filter(q => wrongIds.includes(q.id));
+      if (!qs.length) return;
+      beginQuizSession(qs, 'practice', 'Smart Revision: Practicing Wrong Answers', true);
+    }
+
+    function beginQuizSession(questionsList, mode, title, isRetryWrong) {
+      clearInterval(session.timerInterval);
+      session = {
+        active: true,
+        mode: mode,
+        title: title,
+        questions: [...questionsList],
+        currentIndex: 0,
+        userAnswers: {},
+        timerInterval: null,
+        secondsRemaining: questionsList.length * 90, // 1.5 mins per question in Exam mode
+        isRetryWrongMode: isRetryWrong
+      };
+
+      document.getElementById('quiz-session-title').textContent = title;
+      const timerBox = document.getElementById('exam-timer-box');
+      if (mode === 'exam') {
+        timerBox.classList.remove('hidden');
+        timerBox.classList.add('flex');
+        updateTimerDisplay();
+        session.timerInterval = setInterval(() => {
+          session.secondsRemaining--;
+          updateTimerDisplay();
+          if (session.secondsRemaining <= 0) {
+            clearInterval(session.timerInterval);
+            finishQuizSession();
+          }
+        }, 1000);
+      } else {
+        timerBox.classList.add('hidden');
+        timerBox.classList.remove('flex');
+      }
+
+      switchView('quiz');
+      renderCurrentQuestion();
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, session.secondsRemaining) / 60);
+      const secs = Math.max(0, session.secondsRemaining) % 60;
+      document.getElementById('exam-timer-display').textContent =
+        `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function renderCurrentQuestion() {
+      const idx = session.currentIndex;
+      const total = session.questions.length;
+      const q = session.questions[idx];
+      const chosenOption = session.userAnswers[idx];
+      const isAnswered = chosenOption !== undefined;
+
+      // Update Top Meta
+      document.getElementById('quiz-progress-text').textContent = `Question ${idx + 1} of ${total}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((idx + 1) / total) * 100}%`;
+
+      // Compute Live Score
+      let liveCorrect = 0;
+      Object.keys(session.userAnswers).forEach(k => {
+        if (session.userAnswers[k] === session.questions[k].correctIndex) liveCorrect++;
+      });
+      document.getElementById('quiz-live-score').textContent = session.mode === 'exam' ? `${Object.keys(session.userAnswers).length}/${total} Ans` : `${liveCorrect}/${total}`;
+
+      document.getElementById('q-lecture-badge').textContent = q.lectureName;
+      document.getElementById('q-topic-badge').textContent = q.topic;
+
+      const diffBadge = document.getElementById('q-diff-badge');
+      diffBadge.textContent = q.difficulty;
+      diffBadge.className = q.difficulty === 'Hard'
+        ? 'px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold'
+        : 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold';
+
+      document.getElementById('q-type-badge').textContent = q.type === 'MCQ' ? 'Multiple Choice' : 'True / False';
+      document.getElementById('q-ref-badge').textContent = `📄 ${q.reference}`;
+      document.getElementById('q-text').textContent = q.question;
+
+      // Render Options
+      const optContainer = document.getElementById('q-options-container');
+      const letters = ['A', 'B', 'C', 'D'];
+      optContainer.innerHTML = q.options.map((optText, optIdx) => {
+        let btnStyle = 'border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/30 text-slate-800';
+        let badgeStyle = 'bg-slate-100 text-slate-700';
+        let statusIcon = '';
+
+        if (isAnswered) {
+          if (session.mode === 'practice') {
+            if (optIdx === q.correctIndex) {
+              btnStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+              badgeStyle = 'bg-emerald-600 text-white';
+              statusIcon = '<span class="ml-auto text-emerald-600 font-bold text-sm">✓ Correct</span>';
+            } else if (optIdx === chosenOption) {
+              btnStyle = 'border-rose-500 bg-rose-50 text-rose-950 font-semibold';
+              badgeStyle = 'bg-rose-600 text-white';
+              statusIcon = '<span class="ml-auto text-rose-600 font-bold text-sm">✗ Your Choice</span>';
+            } else {
+              btnStyle = 'border-slate-200 bg-slate-50/60 text-slate-400';
+            }
+          } else {
+            // Exam Mode: highlight selected choice only
+            if (optIdx === chosenOption) {
+              btnStyle = 'border-blue-600 bg-blue-50 text-blue-950 font-semibold';
+              badgeStyle = 'bg-blue-600 text-white';
+              statusIcon = '<span class="ml-auto text-blue-600 font-bold text-xs">Selected</span>';
+            }
+          }
+        }
+
+        const disabledAttr = (isAnswered && session.mode === 'practice') ? 'disabled' : '';
+
+        return `
+          <button type="button" ${disabledAttr} onclick="handleAnswerSelect(${optIdx})"
+            class="w-full p-4 rounded-2xl border-2 text-left transition flex items-center gap-3.5 ${btnStyle}">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${badgeStyle}">
+              ${q.type === 'TF' ? (optIdx === 0 ? 'T' : 'F') : letters[optIdx]}
+            </span>
+            <span class="text-sm sm:text-base leading-snug">${optText}</span>
+            ${statusIcon}
+          </button>
+        `;
+      }).join('');
+
+      // Render Feedback Panel (Practice Mode only when answered)
+      const fbPanel = document.getElementById('q-feedback-panel');
+      if (isAnswered && session.mode === 'practice') {
+        const isRight = chosenOption === q.correctIndex;
+        fbPanel.classList.remove('hidden', 'bg-emerald-50/80', 'border-emerald-300', 'bg-rose-50/80', 'border-rose-300');
+        fbPanel.classList.add(isRight ? 'bg-emerald-50/80' : 'bg-rose-50/80', isRight ? 'border-emerald-300' : 'border-rose-300');
+
+        const statusTitle = document.getElementById('fb-status-title');
+        statusTitle.className = `font-extrabold text-base flex items-center gap-2 ${isRight ? 'text-emerald-800' : 'text-rose-800'}`;
+        statusTitle.innerHTML = isRight
+          ? '<span>✅ Spot On! Your answer is correct.</span>'
+          : '<span>❌ Incorrect Answer — Review the explanation below.</span>';
+
+        document.getElementById('fb-page-ref').textContent = `📄 ${q.reference}`;
+        document.getElementById('fb-right-explanation').innerHTML = `<strong class="text-emerald-900">Why the correct answer is right:</strong> <span class="text-slate-800">${q.explanationRight}</span>`;
+        document.getElementById('fb-wrong-explanation').innerHTML = `<strong class="text-rose-900">Why distractors are incorrect:</strong> <span class="text-slate-800">${q.explanationWrong}</span>`;
+        document.getElementById('fb-concept-summary').textContent = q.conceptSummary;
+      } else {
+        fbPanel.classList.add('hidden');
+      }
+
+      // Prev / Next / Finish buttons
+      document.getElementById('btn-prev-q').disabled = idx === 0;
+      const nextBtn = document.getElementById('btn-next-q');
+      const finishBtn = document.getElementById('btn-finish-quiz');
+
+      if (idx === total - 1) {
+        nextBtn.classList.add('hidden');
+        finishBtn.classList.remove('hidden');
+      } else {
+        nextBtn.classList.remove('hidden');
+        finishBtn.classList.add('hidden');
+      }
+
+      renderQuestionPalette();
+    }
+
+    function handleAnswerSelect(optIdx) {
+      const idx = session.currentIndex;
+      const q = session.questions[idx];
+
+      // In practice mode, prevent re-answering the same question in the same session
+      if (session.mode === 'practice' && session.userAnswers[idx] !== undefined) return;
+
+      session.userAnswers[idx] = optIdx;
+
+      // Record immediately in Practice Mode
+      if (session.mode === 'practice') {
+        recordQuestionAttempt(q, optIdx);
+      }
+
+      renderCurrentQuestion();
+    }
+
+    function recordQuestionAttempt(q, selectedIndex) {
+      const isCorrect = selectedIndex === q.correctIndex;
+      appState.totalAnswered++;
+      if (!appState.attemptedStats[q.id]) {
+        appState.attemptedStats[q.id] = { attempts: 0, correct: 0 };
+      }
+      appState.attemptedStats[q.id].attempts++;
+
+      if (isCorrect) {
+        appState.totalCorrect++;
+        appState.attemptedStats[q.id].correct++;
+        appState.masteredIds[q.id] = true;
+
+        // If it was in wrongBank, remove it and increment fixedMistakesCount
+        if (appState.wrongBank[q.id]) {
+          delete appState.wrongBank[q.id];
+          appState.fixedMistakesCount++;
+        }
+      } else {
+        // Log into Wrong Answers Bank
+        appState.wrongBank[q.id] = {
+          selectedIndex: selectedIndex,
+          timestamp: new Date().toLocaleDateString()
+        };
+      }
+
+      saveState();
+      updateGlobalBadgesAndCounters();
+    }
+
+    function navigateQuestion(delta) {
+      const nextIdx = session.currentIndex + delta;
+      if (nextIdx >= 0 && nextIdx < session.questions.length) {
+        session.currentIndex = nextIdx;
+        renderCurrentQuestion();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      session.currentIndex = idx;
+      renderCurrentQuestion();
+    }
+
+    function renderQuestionPalette() {
+      const palette = document.getElementById('quiz-palette');
+      palette.innerHTML = session.questions.map((q, idx) => {
+        const ans = session.userAnswers[idx];
+        const isCurrent = idx === session.currentIndex;
+        let cls = 'bg-slate-100 text-slate-600 border-slate-200';
+
+        if (ans !== undefined) {
+          if (session.mode === 'practice') {
+            cls = ans === q.correctIndex
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          } else {
+            cls = 'bg-blue-600 text-white border-blue-700';
+          }
+        }
+        if (isCurrent) cls += ' ring-2 ring-offset-1 ring-slate-900';
+
+        return `
+          <button onclick="jumpToQuestion(${idx})" class="w-8 h-8 rounded-lg border text-xs font-bold transition ${cls}">
+            ${idx + 1}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function confirmExitQuiz() {
+      document.getElementById('exit-modal').classList.remove('hidden');
+    }
+
+    function exitToDashboard() {
+      document.getElementById('exit-modal').classList.add('hidden');
+      clearInterval(session.timerInterval);
+      session.active = false;
+      switchView('dashboard');
+    }
+
+    // =========================================================================
+    // 6. FINISH QUIZ & RENDER PERFORMANCE REPORT
+    // =========================================================================
+    function finishQuizSession() {
+      clearInterval(session.timerInterval);
+      session.active = false;
+
+      // In Exam Mode, record all submitted answers now
+      if (session.mode === 'exam') {
+        session.questions.forEach((q, idx) => {
+          const ans = session.userAnswers[idx];
+          if (ans !== undefined) {
+            recordQuestionAttempt(q, ans);
+          }
+        });
+      }
+
+      const total = session.questions.length;
+      let correct = 0;
+      let incorrect = 0;
+      const topicStats = {};
+
+      session.questions.forEach((q, idx) => {
+        if (!topicStats[q.topic]) topicStats[q.topic] = { total: 0, correct: 0 };
+        topicStats[q.topic].total++;
+
+        const ans = session.userAnswers[idx];
+        if (ans === q.correctIndex) {
+          correct++;
+          topicStats[q.topic].correct++;
+        } else {
+          incorrect++;
+        }
+      });
+
+      const pct = Math.round((correct / total) * 100);
+      if (pct > appState.bestSessionPct) {
+        appState.bestSessionPct = pct;
+        saveState();
+      }
+
+      // Determine Performance Level & Motivational Message
+      let perfLevel = '';
+      let perfBadgeClass = '';
+      let icon = '📊';
+      let msg = '';
+
+      if (pct >= 90) {
+        perfLevel = 'Distinction • Exam Ready';
+        perfBadgeClass = 'bg-emerald-100 text-emerald-800';
+        icon = '🏆';
+        msg = 'Phenomenal work! You demonstrate complete mastery of Dr. Shady A. Abdelmoneim\'s lecture material and analytical formulas.';
+      } else if (pct >= 75) {
+        perfLevel = 'Proficient • Strong Command';
+        perfBadgeClass = 'bg-blue-100 text-blue-800';
+        icon = '🌟';
+        msg = 'Great job! You have a solid grasp of Business Intelligence concepts. Review the few missed items below to reach 100%.';
+      } else if (pct >= 55) {
+        perfLevel = 'Developing • Keep Practicing';
+        perfBadgeClass = 'bg-amber-100 text-amber-800';
+        icon = '📘';
+        msg = 'Good effort! You understand the core definitions, but some technical distinctions and formulas need targeted revision.';
+      } else {
+        perfLevel = 'Needs Revision • Focus Mode';
+        perfBadgeClass = 'bg-rose-100 text-rose-800';
+        icon = '🎯';
+        msg = 'Don\'t worry—every mistake is a stepping stone! Use the Wrong Answers Report and PDF page references below to master each concept.';
+      }
+
+      document.getElementById('res-badge-icon').textContent = icon;
+      const levelEl = document.getElementById('res-perf-level');
+      levelEl.textContent = perfLevel;
+      levelEl.className = `px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${perfBadgeClass}`;
+      document.getElementById('res-motivational-msg').textContent = msg;
+
+      document.getElementById('res-total').textContent = total;
+      document.getElementById('res-correct').textContent = correct;
+      document.getElementById('res-incorrect').textContent = incorrect;
+      document.getElementById('res-pct').textContent = `${pct}%`;
+
+      // Show/hide "Practice Wrong Answers Again" button
+      const wrongCount = Object.keys(appState.wrongBank).length;
+      const wrongBtn = document.getElementById('res-btn-practice-wrong');
+      if (wrongCount > 0) {
+        wrongBtn.classList.remove('hidden');
+        wrongBtn.textContent = `Practice Wrong Answers Again (${wrongCount})`;
+      } else {
+        wrongBtn.classList.add('hidden');
+      }
+
+      // Render Weak Topics (< 75% accuracy in session)
+      const weakTopicsEl = document.getElementById('res-weak-topics');
+      const weakEntries = Object.entries(topicStats).filter(([_, st]) => (st.correct / st.total) < 0.75);
+      if (weakEntries.length === 0) {
+        weakTopicsEl.innerHTML = `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">🎉 Excellent! You scored 75% or higher on every topic in this session.</div>`;
+      } else {
+        weakTopicsEl.innerHTML = weakEntries.map(([topic, st]) => {
+          const tPct = Math.round((st.correct / st.total) * 100);
+          return `
+            <div class="p-3 rounded-xl bg-rose-50/80 border border-rose-200 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-rose-950">${topic}</div>
+                <div class="text-[11px] text-rose-700">${st.correct} of ${st.total} correct — Recommended for revision</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">${tPct}%</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render Full Topic Breakdown
+      document.getElementById('res-topic-breakdown').innerHTML = Object.entries(topicStats).map(([topic, st]) => {
+        const tPct = Math.round((st.correct / st.total) * 100);
+        const barColor = tPct >= 75 ? 'bg-emerald-500' : (tPct >= 50 ? 'bg-amber-500' : 'bg-rose-500');
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-800">${topic}</span>
+              <span class="text-slate-900 font-bold">${st.correct}/${st.total} (${tPct}%)</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-1.5">
+              <div class="${barColor} h-1.5 rounded-full" style="width: ${tPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Question-by-Question Review
+      document.getElementById('res-detailed-list').innerHTML = session.questions.map((q, idx) => {
+        const ans = session.userAnswers[idx];
+        const isRight = ans === q.correctIndex;
+        const userText = ans !== undefined ? q.options[ans] : 'Not Answered';
+        const correctText = q.options[q.correctIndex];
+
+        return `
+          <div class="p-4 rounded-2xl border ${isRight ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-rose-50/40'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold ${isRight ? 'text-emerald-700' : 'text-rose-700'}">
+                Q${idx + 1} • ${isRight ? '✓ Correct' : '✗ Incorrect'} (${q.difficulty})
+              </span>
+              <span class="text-[11px] font-semibold text-slate-500">📄 ${q.reference}</span>
+            </div>
+            <p class="text-sm font-bold text-slate-900">${q.question}</p>
+            <div class="text-xs space-y-1">
+              <div><span class="font-semibold text-slate-600">Your Answer:</span> <span class="${isRight ? 'text-emerald-700 font-bold' : 'text-rose-700 font-bold'}">${userText}</span></div>
+              ${!isRight ? `<div><span class="font-semibold text-slate-600">Correct Answer:</span> <span class="text-emerald-700 font-bold">${correctText}</span></div>` : ''}
+            </div>
+            <p class="text-xs text-slate-700 pt-1 border-t border-slate-200/70"><strong>Explanation:</strong> ${q.explanationRight}</p>
+          </div>
+        `;
+      }).join('');
+
+      switchView('results');
+    }
+
+    function retryCurrentSession() {
+      beginQuizSession(session.questions, session.mode, session.title, session.isRetryWrongMode);
+    }
+
+    // =========================================================================
+    // 7. SMART REVISION SYSTEM (WRONG ANSWERS REPORT)
+    // =========================================================================
+    function filterWrongList(lecFilter) {
+      currentWrongFilter = lecFilter;
+      document.querySelectorAll('.wfilt-btn').forEach(btn => {
+        btn.classList.remove('bg-slate-900', 'text-white');
+        btn.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-700');
+      });
+      const active = document.getElementById(`wfilt-${lecFilter}`);
+      active.classList.add('bg-slate-900', 'text-white');
+      active.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-700');
+      renderWrongAnswersView();
+    }
+
+    function renderWrongAnswersView() {
+      const allWrongIds = Object.keys(appState.wrongBank);
+      document.getElementById('rev-count-btn').textContent = allWrongIds.length;
+      const retryBtn = document.getElementById('btn-retry-all-wrong');
+      retryBtn.disabled = allWrongIds.length === 0;
+      if (allWrongIds.length === 0) {
+        retryBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        retryBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      const wrongQuestions = QUESTION_BANK.filter(q => {
+        if (!appState.wrongBank[q.id]) return false;
+        if (currentWrongFilter !== 'all' && q.lectureId !== currentWrongFilter) return false;
+        return true;
+      });
+
+      const container = document.getElementById('wrong-answers-container');
+      if (wrongQuestions.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-10 border border-slate-200 text-center space-y-3">
+            <div class="text-4xl">🎯</div>
+            <h3 class="text-xl font-extrabold text-slate-900">No Wrong Answers Logged Here!</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">
+              ${allWrongIds.length === 0
+                ? 'Your Wrong Answers Report is completely clean! Start a quiz or exam to test your knowledge.'
+                : 'No mistakes recorded for this specific lecture filter.'}
+            </p>
+            <button onclick="switchView('practice-setup')" class="mt-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
+              Go to Quiz & Exam Lab
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = wrongQuestions.map((q, i) => {
+        const record = appState.wrongBank[q.id];
+        const studentChoiceText = record.selectedIndex !== undefined ? q.options[record.selectedIndex] : 'Unanswered';
+        const correctChoiceText = q.options[q.correctIndex];
+
+        return `
+          <div class="bg-white rounded-3xl p-6 border border-rose-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">Mistake #${i + 1}</span>
+                <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">${q.lectureName}</span>
+                <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">${q.topic}</span>
+                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold">${q.difficulty}</span>
+              </div>
+              <span class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1 rounded-lg border border-slate-200">
+                📄 ${q.reference}
+              </span>
+            </div>
+
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">${q.question}</h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">✗ Your Selected Answer</div>
+                <div class="text-sm font-bold text-rose-950 mt-1">${studentChoiceText}</div>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">✓ Correct Answer</div>
+                <div class="text-sm font-bold text-emerald-950 mt-1">${correctChoiceText}</div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs sm:text-sm">
+              <div><strong class="text-slate-900">Why your answer was incorrect & why the right answer holds:</strong> <span class="text-slate-700">${q.explanationRight} ${q.explanationWrong}</span></div>
+              <div class="pt-2 border-t border-slate-200/80"><strong class="text-indigo-700">💡 Concept Summary for Revision:</strong> <span class="text-slate-800">${q.conceptSummary}</span></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. CUMULATIVE ANALYTICS & STUDY NOTES VIEWS
+    // =========================================================================
+    function renderAnalyticsView() {
+      const lecContainer = document.getElementById('analytics-lecture-bars');
+      lecContainer.innerHTML = LECTURES.map(lec => {
+        const lecQs = QUESTION_BANK.filter(q => q.lectureId === lec.id);
+        const mastered = lecQs.filter(q => appState.masteredIds[q.id]).length;
+        const pct = Math.round((mastered / lecQs.length) * 100);
+
+        let attempts = 0;
+        let correct = 0;
+        lecQs.forEach(q => {
+          if (appState.attemptedStats[q.id]) {
+            attempts += appState.attemptedStats[q.id].attempts;
+            correct += appState.attemptedStats[q.id].correct;
+          }
+        });
+        const acc = attempts > 0 ? Math.round((correct / attempts) * 100) : 0;
+
+        return `
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="text-xs font-bold uppercase text-blue-600">${lec.code} • ${lec.chapter}</div>
+            <div class="text-sm font-extrabold text-slate-900 line-clamp-2">${lec.title}</div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-semibold">
+                <span>Mastered: ${mastered}/20</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2">
+                <div class="bg-blue-600 h-2 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+            <div class="flex justify-between text-xs text-slate-600 pt-1 border-t border-slate-200">
+              <span>Attempts: <strong>${attempts}</strong></span>
+              <span>Accuracy: <strong>${acc}%</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Topic-level matrix
+      const topicMap = {};
+      QUESTION_BANK.forEach(q => {
+        if (!topicMap[q.topic]) topicMap[q.topic] = { lecture: q.lectureName, total: 0, mastered: 0 };
+        topicMap[q.topic].total++;
+        if (appState.masteredIds[q.id]) topicMap[q.topic].mastered++;
+      });
+
+      document.getElementById('analytics-topics-grid').innerHTML = Object.entries(topicMap).map(([topic, info]) => {
+        const pct = Math.round((info.mastered / info.total) * 100);
+        const statusBadge = pct === 100
+          ? '<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Mastered</span>'
+          : (pct >= 50
+            ? '<span class="text-[11px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-full">In Progress</span>'
+            : '<span class="text-[11px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Needs Study</span>');
+
+        return `
+          <div class="p-4 rounded-2xl bg-white border border-slate-200 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-xs font-extrabold text-slate-900">${topic}</div>
+              ${statusBadge}
+            </div>
+            <div class="text-[11px] text-slate-500">${info.lecture}</div>
+            <div class="flex items-center gap-2">
+              <div class="flex-1 bg-slate-100 rounded-full h-1.5">
+                <div class="bg-indigo-600 h-1.5 rounded-full" style="width: ${pct}%"></div>
+              </div>
+              <span class="text-xs font-bold text-slate-700">${info.mastered}/${info.total}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderConceptsView() {
+      const container = document.getElementById('concepts-reference-container');
+      container.innerHTML = CONCEPT_NOTES.map(sec => `
+        <div class="space-y-3">
+          <h3 class="text-lg font-extrabold text-slate-900 pb-2 border-b border-slate-200">${sec.lecture}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${sec.items.map(item => `
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-indigo-900">${item.term}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">📄 ${item.ref}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${item.text}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 9. RESET PROGRESS HANDLERS
+    // =========================================================================
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function executeResetProgress() {
+      appState = {
+        masteredIds: {},
+        attemptedStats: {},
+        wrongBank: {},
+        fixedMistakesCount: 0,
+        bestSessionPct: 0,
+        totalAnswered: 0,
+        totalCorrect: 0
+      };
+      saveState();
+      closeResetModal();
+      switchView('dashboard');
+    }
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
